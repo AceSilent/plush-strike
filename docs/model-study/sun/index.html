@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 光照与场景对照</title>
+<style>
+  :root{color-scheme:dark;--paper:#f6f1e9;--muted:#bcb9b6;--sun:#ffd79b;--line:#464443}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:#171718;color:var(--paper);font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  main{width:min(94vw,1920px,max(880px,calc((100vh - 184px)*16/9)));margin:0 auto;padding:18px 0}
+  header,footer,.bar,nav,.wordmark,button,a,.files{display:flex;align-items:center}
+  header,footer,.bar{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .wordmark{gap:12px}
+  .sun{width:35px;height:35px;color:var(--sun)}
+  h1{font-size:20px;font-weight:600;letter-spacing:.04em;line-height:1.35;margin:0}
+  small{font:11px/1.3 ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.1em}
+  nav{gap:4px}
+  button,a{font:inherit;border:0;background:none;color:var(--muted);text-decoration:none;gap:8px;justify-content:center;cursor:pointer;padding:0;white-space:nowrap}
+  button{min-height:38px;border-radius:6px;padding:0 15px}
+  button:hover,a:hover{color:white}
+  button:hover{background:#302f2f}
+  button:focus-visible,a:focus-visible,figure:focus-within{outline:2px solid var(--sun);outline-offset:3px}
+  button[aria-pressed=true]{color:#261f18;background:var(--sun);font-weight:600}
+  #lenses{border:1px solid var(--line);padding:3px;border-radius:9px}
+  #lenses button{min-height:32px}
+  figure{position:relative;overflow:hidden;isolation:isolate;margin:14px 0;aspect-ratio:16/9;background:#232324;border-radius:8px;--cut:50%}
+  figure img,#slider{position:absolute;width:100%;height:100%;inset:0;margin:0;user-select:none}
+  #left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #slider{appearance:none;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+  #slider::-moz-range-thumb{width:1px;height:1px;border:0}
+  #line{position:absolute;left:var(--cut);transform:translateX(-50%);inset-block:0;border-left:2px solid white;filter:drop-shadow(0 1px 5px #24150766)}
+  #line svg{width:38px;height:38px;position:absolute;left:-1px;top:82%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:#25201a}
+  .tag{position:absolute;top:14px;background:#171718dc;color:white;padding:5px 12px;border-radius:4px;font-size:13px}
+  #a{left:14px}#b{right:14px}
+  #choices{gap:6px}
+  #choices button{padding:5px 13px 5px 6px}
+  #choices img{height:30px;aspect-ratio:16/9;border-radius:3px}
+  #choices button.pair{padding:5px 14px}
+  #mode{border:1px solid var(--line);color:var(--paper)}
+  #mode[aria-pressed=true]{color:var(--sun);border-color:var(--sun);background:none}
+  footer{margin-top:12px;font-size:13px;color:var(--muted)}
+  .files{gap:20px}
+  a{color:var(--sun);gap:4px}
+  a:after{content:"↗";font-size:16px}
+  @media(max-width:880px){
+    .bar{align-items:stretch;gap:8px}
+    #choices{gap:3px}
+    #choices button,#choices button.pair{padding:5px 10px}
+    #choices img{display:none}
+    #mode{padding:0 10px}
+    .tag{top:7px;font-size:11px;padding:3px 7px}
+    #a{left:7px}#b{right:7px}
+  }
+  @media(max-width:730px){
+    h1{font-size:18px}
+    #lenses,#choices,#mode{width:100%}
+    #choices{display:grid;grid-template-columns:repeat(2,1fr)}
+    nav button{flex:1;padding:0}
+    #choices button.pair{font-size:12px;padding-inline:3px}
+    #line svg{width:29px;height:29px}
+    body{font-size:13px}
+    footer{gap:8px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="wordmark">
+      <svg class="sun" viewBox="0 0 40 40" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true">
+        <path d="M2 26h36M8 31h24M15 36h10M20 3v5M6 9l4 4m24-4-4 4M2 19l4 1m32-1-4 1"/>
+        <path fill="currentColor" d="M10 23a10 10 0 0120 0Z"/>
+      </svg>
+      <div><h1>云悠悠 · 光照与场景</h1><small>UE 5.9　/　1920 × 1080</small></div>
+    </div>
+    <nav id="lenses" aria-label="选择机位">
+      <button data-lens="close" aria-pressed="true">近景</button>
+      <button data-lens="full" aria-pressed="false">全身</button>
+      <button data-lens="wide" aria-pressed="false">游戏视距</button>
+    </nav>
+  </header>
+  <figure id="frame">
+    <img id="right" src="garden-close.png" alt="暖阳庭院 · 近景" fetchpriority="high" draggable="false">
+    <div id="comparison" hidden>
+      <img id="left" alt="" draggable="false">
+      <span class="tag" id="a"></span><span class="tag" id="b"></span>
+      <div id="line" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/>
+        </svg>
+      </div>
+      <input id="slider" type="range" min="0" max="100" value="50" aria-label="移动对照分界线">
+    </div>
+  </figure>
+  <div class="bar">
+    <nav id="choices" aria-label="选择版本"></nav>
+    <button id="mode" aria-pressed="false" aria-controls="comparison">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M10 1v18M7 4H2v12h5m6 0h5V4h-5"/>
+      </svg>
+      <span id="modeText">拖动对照</span>
+    </button>
+  </div>
+  <footer>
+    <span id="note" aria-live="polite"></span>
+    <div class="files">
+      <a id="originalA" target="_blank" rel="noopener" hidden></a>
+      <a id="originalB" target="_blank" rel="noopener" href="garden-close.png">暖阳庭院原图</a>
+    </div>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const names = {base:'上版棚拍', light:'重新布光', garden:'暖阳庭院', rim:'庭院侧逆光'};
+  const short = {base:'棚拍', light:'布光', garden:'庭院', rim:'侧逆光'};
+  const pairs = [['base','light'], ['light','garden'], ['base','garden'], ['garden','rim']];
+  const cameras = {close:'近景', full:'全身', wide:'游戏视距'};
+  let camera = 'close', single = 'garden', pair = 2, compare = false;
+  const file = scene => scene + '-' + camera + '.png';
+
+  function updateCut() {
+    const cut = Number($('slider').value);
+    $('frame').style.setProperty('--cut', cut + '%');
+    const [a,b] = pairs[pair];
+    $('slider').setAttribute('aria-valuetext', names[a]+' '+cut+'%，'+names[b]+' '+(100-cut)+'%');
+    $('a').hidden = cut < 22;
+    $('b').hidden = cut > 78;
+  }
+
+  function show(id, link, scene) {
+    $(id).src = $(link).href = file(scene);
+    $(id).alt = names[scene] + ' · ' + cameras[camera];
+    $(link).textContent = names[scene] + '原图';
+  }
+
+  function render() {
+    const [a,b] = pairs[pair];
+    show('right','originalB', compare ? b : single);
+    $('comparison').hidden = $('originalA').hidden = !compare;
+    if (compare) {
+      show('left','originalA', a);
+      $('a').textContent = names[a];
+      $('b').textContent = names[b];
+      updateCut();
+    }
+    for (const button of $('lenses').children) {
+      button.setAttribute('aria-pressed', button.dataset.lens === camera);
+    }
+    for (const button of $('choices').children) {
+      button.setAttribute('aria-pressed', button.value === String(compare ? pair : single));
+      if (!compare) button.firstElementChild.src = file(button.value);
+    }
+    $('mode').setAttribute('aria-pressed', compare);
+    $('modeText').textContent = compare ? '返回单图' : '拖动对照';
+    $('note').textContent = (compare ? '拖动分界线，或聚焦画面后按方向键。' : '同一模型，同机位对照。')
+      + (camera === 'wide' ? '游戏视场角 59°，关闭肖像景深。' : '');
+  }
+
+  function setupChoices() {
+    const nav = $('choices');
+    nav.replaceChildren();
+    nav.setAttribute('aria-label', compare ? '选择对照组' : '选择版本');
+    if (compare) {
+      pairs.forEach(([a,b],index) => {
+        const button = document.createElement('button');
+        button.className = 'pair';
+        button.value = String(index);
+        button.textContent = short[a] + ' / ' + short[b];
+        button.setAttribute('aria-label', names[a]+' 对比 '+names[b]);
+        button.onclick = () => { pair = index; render(); };
+        nav.append(button);
+      });
+    } else {
+      for (const [scene,label] of Object.entries(names)) {
+        const button = document.createElement('button');
+        const thumb = document.createElement('img');
+        thumb.alt = '';
+        button.value = scene;
+        button.append(thumb,label);
+        button.onclick = () => { single = scene; render(); };
+        nav.append(button);
+      }
+    }
+    render();
+  }
+
+  $('mode').onclick = () => {
+    compare = !compare;
+    if (compare) {
+      if (!pairs[pair].includes(single)) pair = single === 'rim' ? 3 : single === 'garden' ? 2 : 0;
+      $('slider').value = 50;
+    } else if (!pairs[pair].includes(single)) {
+      single = pairs[pair][1];
+    }
+    setupChoices();
+  };
+  for (const button of $('lenses').children) {
+    button.onclick = () => { camera = button.dataset.lens; render(); };
+  }
+  $('slider').oninput = updateCut;
+  setupChoices();
+</script>
+</body>
+</html>

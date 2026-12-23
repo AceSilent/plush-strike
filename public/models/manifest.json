@@ -1,0 +1,12 @@
+{
+  "_readme": "将你的毛绒玩偶 .glb 模型放到 public/models/ 目录，并在下方 models 里填上文件名即可自动替换对应角色并套上 Shell Fur 绒毛 Shader！例如 \"feihu\": \"feihu.glb\"。也支持直接在游戏大厅拖拽 .glb 文件实时预览替换。",
+  "models": {
+    "feihu": "",
+    "swat": "",
+    "officer": "",
+    "beard": "",
+    "zombie_mother": "",
+    "zombie_ghoul": "",
+    "zombie_phantom": ""
+  }
+}

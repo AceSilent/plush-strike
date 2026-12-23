@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#161b2d">
+  <title>毛绒反击 · 经典生化</title>
+  <link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="游戏画面"></canvas>
+  <main id="lobby">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 72 70" aria-hidden="true">
+          <g stroke="#362738" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path fill="#ffc34d" d="M12 29C-4 13 17 0 27 16C37 14 40 14 47 16C60 0 78 19 62 31Q73 63 35 62Q-1 61 12 29Z"/>
+            <path fill="none" stroke="#fff1bd" stroke-width="1.8" stroke-dasharray="2 4" d="M15 30Q34 7 57 30M15 31Q5 56 36 58Q67 57 59 32"/>
+            <path d="m21 31 7 7m0-7-7 7"/>
+            <circle fill="#362738" cx="47" cy="34" r="3"/>
+            <ellipse fill="#fff3d4" cx="36" cy="46" rx="12" ry="8.5" stroke-width="0"/>
+            <path fill="none" stroke-width="2.3" d="M33 42h6l-3 3zm3 3q-2 6-6 3m6-3q2 6 6 3"/>
+            <path fill="#ff8465" d="m46 11 5-2 2-6 3 5 6 1-4 5 2 5-6-2-6 4 1-7Z"/>
+          </g>
+        </svg>
+        <div>毛绒反击<small>PLUSH STRIKE</small></div>
+      </div>
+      <div class="tools">
+        <span id="network" role="status">连接中</span>
+        <button class="tool" data-act="help" title="玩法与操作" aria-label="玩法与操作" data-icon="help"></button>
+        <button class="tool" data-act="screen" title="切换全屏" aria-label="切换全屏" data-icon="screen"></button>
+      </div>
+    </header>
+    <div class="stage">
+      <section id="home">
+        <div class="eyebrow"><i></i><span id="modeLabel">多人联机</span><i></i></div>
+        <h1><span id="titleLead">经典</span><em id="titleAccent">生化</em></h1>
+        <p class="meta" id="modeInfo"><span data-icon="team"></span>12 人<span class="dot"></span>9 回合<span class="dot"></span>空位由 AI 补齐</p>
+        <p class="meta" id="inviteInfo" aria-live="polite" hidden>
+          <span data-icon="map"></span><span id="inviteMap"></span><span class="dot"></span>
+          <span id="inviteCount"></span><span class="dot"></span><span id="inviteStatus"></span>
+        </p>
+        <div class="namebox">
+          <span class="avatar" aria-hidden="true" data-icon="team"></span>
+          <label for="name">我的昵称<span class="inviteOnly">（选填）</span><input type="text" id="name" maxlength="12" autocomplete="off" spellcheck="false" placeholder="输入昵称"></label>
+          <span class="tail" id="skinName">云悠悠</span>
+        </div>
+        <button id="create" class="primary" disabled><span data-icon="plus"></span>创建房间<span data-icon="arrow"></span></button>
+        <form id="joinForm">
+          <label class="codebox" for="code">
+            <span data-icon="hash"></span><span class="inviteOnly">房间码</span>
+            <input type="text" id="code" placeholder="输入 6 位房间码" aria-label="房间码" maxlength="6" autocapitalize="characters" spellcheck="false" autocomplete="off">
+          </label>
+          <button type="submit" id="join" disabled>加入房间<span class="inviteOnly" data-icon="arrow"></span></button>
+        </form>
+      </section>
+      <section id="room" hidden>
+        <div class="room-title"><button class="tool" data-act="leave" title="退出房间" aria-label="退出房间" data-icon="back"></button><h2>集结大厅</h2><span id="occupancy"></span></div>
+        <div class="ticket">
+          <div><small>房间码</small><strong id="roomCode"></strong></div>
+          <button class="chip" id="invite" data-act="copy"><span data-icon="link"></span>复制邀请链接</button>
+        </div>
+        <div class="room-title"><h3>小队成员</h3></div>
+        <ol id="players"></ol>
+        <p id="readyHint"></p>
+        <button class="primary" id="start" data-act="start">开始游戏<span data-icon="arrow"></span></button>
+        <button class="primary" id="ready" hidden>准备</button>
+      </section>
+    </div>
+    <aside id="wardrobe" aria-label="选择角色">
+      <div class="wardrobeTabs" role="group" aria-label="预览阵营">
+        <button id="humanTab" aria-pressed="true" aria-controls="humanChoices">人类</button>
+        <button id="bioTab" aria-pressed="false" aria-controls="bioChoices">生化</button>
+      </div>
+      <div id="humanChoices" class="choices" role="group" aria-label="选择人类角色"></div>
+      <div id="bioChoices" class="choices" role="group" aria-label="选择生化角色" hidden></div>
+      <p id="bioHint" hidden>全部免费 · 感染后登场</p>
+    </aside>
+    <aside id="maps" aria-label="地图选择">
+      <div><span data-icon="map"></span><span id="mapLabel">选择地图</span></div>
+      <div class="postcards">
+        <button data-stage="0" aria-pressed="true"><span>日轮古庭</span></button>
+        <button data-stage="1" aria-pressed="false"><span>月岭庄园</span></button>
+        <button data-stage="2" aria-pressed="false" title="雾铃街 · 穿过巷道，跃上屋顶"><span>雾铃街</span></button>
+        <button data-stage="3" aria-pressed="false" title="寂静村 · 绕行后街，穿越高低屋顶"><span>寂静村</span></button>
+      </div>
+    </aside>
+    <footer><button data-act="help"><span data-icon="keys"></span>玩法与操作</button></footer>
+  </main>
+
+  <section id="hud" aria-label="对局信息" hidden>
+    <div id="flash"></div>
+    <div id="status">
+      <div class="faction"><span data-icon="shield"></span>人类<b id="humans">12</b></div>
+      <div id="clock"><small id="round"></small><b id="time"></b></div>
+      <div class="faction red"><b id="infected">0</b>感染者<span data-icon="claw"></span></div>
+    </div>
+    <div class="hudLeft"><canvas id="radar" width="320" height="320"></canvas><div id="location"></div><small id="mapHint"></small></div>
+    <div class="hudRight">
+      <b id="tally"></b><span id="ping"></span>
+      <div class="shortcuts"><span id="scoreKey"><kbd>Tab</kbd> 记分板</span><span><kbd>Esc</kbd> 菜单</span></div>
+    </div>
+    <div id="callout"><span id="order"></span><b id="notice"></b></div>
+    <div id="crosshair" hidden><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="vitals">
+      <div><span id="side"></span><b id="hp"></b><small id="maxHp"></small></div>
+      <div class="meter"><i id="health"></i></div>
+      <div class="dash"><span id="dashLabel">Shift　冲刺</span><div class="meter"><i id="energy"></i></div></div>
+      <div id="growth" role="status" aria-atomic="true" hidden>
+        <span class="stars" aria-hidden="true"><i data-icon="star"></i><i data-icon="star"></i></span>
+        <b id="growthCount"></b><span id="growthHint"></span>
+      </div>
+    </div>
+    <div id="kit"><small id="gear"></small><div><b id="ammo"></b><span id="stock"></span></div><small id="action"></small>
+      <div id="kitProgress" hidden><i></i></div>
+    </div>
+    <div id="roundResult" hidden><small id="why"></small><h2 id="won"></h2><b id="resultCount"></b></div>
+    <section id="scoreboard" aria-label="记分板" hidden>
+      <div class="scoreBox">
+        <div class="scoreTitle">
+          <div><h2>记分板</h2><small id="scoreMeta"></small></div>
+          <div class="scoreTeams"><span>人类</span><b id="scoreBlue"></b> : <b id="scoreRed"></b><span>感染者</span></div>
+        </div>
+        <table aria-label="队员战绩">
+          <thead><tr><th scope="col">#</th><th scope="col">队员</th><th scope="col">身份</th><th scope="col">阵营</th><th scope="col">击退</th><th scope="col">感染</th><th scope="col">积分</th></tr></thead>
+          <tbody id="scoreRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <div id="overlay" hidden>
+    <section class="panel" id="pause">
+      <small id="pauseCode"></small><h2 id="panelTitle">返回战场</h2>
+      <p id="panelText"></p>
+      <div id="myResult" hidden></div>
+      <div id="ranks" aria-label="全场排名" hidden></div>
+      <button class="primary" id="resume" data-act="play">继续游戏<span data-icon="arrow"></span></button>
+      <button id="dragMode" data-act="drag" hidden>使用中键拖动模式</button>
+      <button class="primary" id="again" data-act="start" hidden>再来一局<span data-icon="arrow"></span></button>
+      <div class="options">
+        <button data-act="copy" id="share"><span data-icon="link"></span>邀请</button>
+        <button data-act="help"><span data-icon="keys"></span>操作</button>
+        <button data-act="leave"><span data-icon="exit"></span>离开</button>
+      </div>
+    </section>
+  </div>
+  <dialog id="popup" class="panel">
+    <button class="tool close" aria-label="关闭" data-act="close" data-icon="close"></button>
+    <div id="helpPanel" hidden>
+      <h2 id="helpTitle">经典生化</h2>
+      <p>每回合先有 20 秒准备时间，随后两名队员变成母体。感染者需要同化所有人类。人类只要有一人坚持到倒计时结束，就能赢下这轮。</p>
+      <p class="growthGuide"><b><span data-icon="star"></span>感染者进化</b>感染者出局时会掉落一颗星，12 秒后消失。普通感染者每感染一人或走近拾取一颗星，都能获得 1 点进度。本轮攒满 2 点就能进化，生命上限从 2000 升到 3000，同时回复 1000 生命。母体不会进化。</p>
+      <dl id="keys"></dl>
+    </div>
+  </dialog>
+  <div id="connection" role="alert" hidden>连接中断，正在重连…</div>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

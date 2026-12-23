@@ -1,0 +1,29 @@
+node_modules/
+.echo/
+dist/
+.DS_Store
+*.log
+deploy/.env
+
+# Local secrets and generated room bundles
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+/releases/
+/deploy/rooms.cjs
+/deploy/Gear/
+/deploy/www/
+
+# Generated archives and local-only historical capture sets
+/docs/*.zip
+/docs/doll-study/*.zip
+/docs/doll-study/turntable.html
+/docs/doll-study/*.png
+/docs/online/**/*.png
+/docs/online/**/*.mp4
+/docs/model-study/**/*.png
+/docs/model-study/**/*.mp4
+/docs/render-study/*.png

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 同机位对照 | 毛绒反击</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f8f4f5;--rose:#f9c2d5;--muted:#aeb5cb;--line:#35394d;--dark:#0f111c}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 70% -15%,#251e32,transparent 46%),var(--dark);color:var(--text);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+main{max-width:1472px;padding:0 4% 34px;margin:auto}
+header,nav,.row,.switch,.rail,.transport{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,nav{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:18px 0;color:var(--muted);font-size:14px}
+header b{color:var(--rose);letter-spacing:.09em;font-size:17px}
+header b::before{content:'✦';margin-right:11px}
+.row{margin:22px 0 18px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(25px,2.65vw,37px);line-height:1.3;letter-spacing:.01em}
+h1 span{font-weight:450;color:#d0cad7}
+h2{font-size:18px;font-weight:630}
+p,footer{color:var(--muted);font-size:14px}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{background:transparent;border:0;border-radius:7px;padding:7px 13px}
+button:hover{background:#353447}
+button[aria-pressed=true]{background:var(--rose);color:#292031;font-weight:640}
+a:hover{color:var(--rose)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0bd83;outline-offset:3px}
+.switch{background:#202231;border:1px solid #373849;border-radius:10px;padding:3px;gap:3px;font-size:14px}
+.rail{gap:10px}
+.turn{color:var(--rose);border:1px solid #765868;padding:9px 15px;border-radius:10px}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{min-width:0;border-radius:12px;position:relative;overflow:hidden;background:#080a12}
+figure a,video{width:100%;display:block;aspect-ratio:16/9;overflow:hidden;position:relative}
+figure a{cursor:zoom-in}
+figure a:focus-visible{outline-offset:-4px}
+figure img{width:100%;position:absolute;left:0;top:0;display:block}
+.zoom a{aspect-ratio:4/3}
+.zoom img{width:var(--w);left:var(--x);top:var(--y)}
+figcaption{position:absolute;top:14px;left:14px;pointer-events:none;padding:5px 13px;letter-spacing:.03em;font-size:14px;background:#101421de;border:1px solid #ffffff30;color:#e7e8ed;border-radius:7px}
+figure+figure figcaption{background:var(--rose);color:#27182d;font-weight:700}
+nav{margin:18px 0 14px;gap:7px}
+nav p{flex:1;min-width:min(100%,240px)}
+.tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+.tabs button{border:1px solid var(--line);color:#c1c8db;padding:0 0 6px;overflow:hidden;background:#191c2b;font-size:14px;min-width:0}
+.tabs button img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover;margin-bottom:5px;opacity:.68}
+.tabs button:hover img,.tabs button[aria-pressed=true] img{opacity:1}
+.tabs button[aria-pressed=true]{box-shadow:0 0 0 1px var(--rose);border-color:var(--rose);color:var(--rose);background:#352636}
+.transport{background:#1b1f30;padding:12px 16px;border-radius:10px;margin-top:14px}
+.transport button{background:var(--rose);color:var(--dark);min-width:80px}
+input{flex:1;min-width:95px;accent-color:var(--rose);cursor:pointer}
+output{font-size:13px}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:22px;padding-top:16px;font-size:13px}
+footer a{color:#ded5df;text-underline-offset:4px}
+@media(max-width:1000px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button img{max-height:64px}.tabs button{font-size:13px}}
+@media(max-width:700px){header{padding:12px 0;gap:4px}.row{margin:15px 0}.frames{grid-template-columns:1fr;gap:10px}.zoom a{aspect-ratio:1.6}.zoom img{width:calc(var(--w)*.83);left:calc(var(--x)*.83 + 8.5%)}.rail{width:100%;justify-content:space-between}.switch button,.turn{padding:6px 10px;font-size:13px}.tabs{gap:7px}.tabs button{font-size:12px}.tabs button img{display:none}.tabs button{padding:9px 1px}figcaption{font-size:12px;top:7px;left:7px;padding:3px 9px}nav{margin:13px 0 12px}nav p{font-size:13px}footer{gap:12px}.transport{padding:10px;gap:8px}.transport button{min-width:58px;padding:5px}.transport a{font-size:13px}}
+</style>
+<main>
+<header><b>毛绒反击</b><a href="../yun-motion/index.html">新版动态表情 ↗</a><span>寂静村　/　手枪　/　第 222 步</span></header>
+<div class="row">
+<h1>云悠悠 <span>· 侧脸修正对照</span></h1>
+<div class="rail">
+<div class="switch" aria-label="画面范围"><button id="closeup" aria-pressed="true">局部放大</button><button id="full" aria-pressed="false">完整画面</button></div>
+<button class="turn" id="orbit" aria-pressed="false">↻　360° 环绕</button>
+</div>
+</div>
+<div class="frames zoom" id="shots">
+<figure><a href="before/side.jpg" target="_blank" rel="noopener"><img alt="调整前的手枪侧拍" src="before/side.jpg"></a><figcaption>调整前</figcaption></figure>
+<figure><a href="after/side.jpg" target="_blank" rel="noopener"><img alt="调整后的手枪侧拍" src="after/side.jpg"></a><figcaption>调整后</figcaption></figure>
+</div>
+<div class="frames" id="movies" hidden>
+<figure><video muted playsinline preload="none" poster="before/front.jpg" aria-label="调整前的环绕录像"></video><figcaption>调整前</figcaption></figure>
+<figure><video muted playsinline preload="none" poster="after/front.jpg" aria-label="调整后的环绕录像"></video><figcaption>调整后</figcaption></figure>
+</div>
+<div id="transport" class="transport" hidden>
+<button id="toggle">播放</button>
+<input type="range" min="0" max="8" value="0" step="0.0333333333" aria-label="两段录像共同进度">
+<output>0.0 / 8 s</output>
+<a href="before/orbit.mp4">旧版原片</a>
+<a href="after/orbit.mp4">新版原片</a>
+</div>
+<nav aria-live="polite"><h2 id="scene">手枪侧拍</h2><p id="note"></p></nav>
+<div class="tabs" aria-label="切换机位"></div>
+<footer><span>两组画面来自相同输入的网页实机回放。环绕录像固定角色姿态，只移动相机。</span><span>种子 101　·　1280 × 720　·　点图查看原帧</span></footer>
+<footer><span><a href="../yun-motion/index.html">查看新版眨眼与发丝 ↗</a></span><span><a href="../quality/handling.mp4">网页切枪回放</a>　·　<a href="../quality/gear-side.png">原生狙击枪侧拍</a>　·　<a href="../quality/gear-pistol.png">原生手枪另一侧</a>　·　<a href="../quality/gear-play.png">原生跟随视角</a></span></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const shots=byId('shots'),movies=byId('movies'),transport=byId('transport');
+const slider=transport.querySelector('input'),readout=transport.querySelector('output');
+const clips=[...document.querySelectorAll('video')],versions=['before','after'];
+const [first,second]=clips;
+const angles=[
+  ['side','手枪侧拍',2.44,.427,.002,'对比眼角和耳朵之间的距离，再看后脑轮廓和袖口反光。'],
+  ['detail','面部特写',1.70,.505,.007,'观察眉梢、笑眼、腮红和下巴的弧线。'],
+  ['front','正面',2.93,.500,.062,'看双眼的高度、嘴角的朝向和额前卷发。'],
+  ['minus45','−45°',2.89,.500,.056,'看鬓角与耳朵的衔接，检查笑容是否随转角自然变化。'],
+  ['minus90','−90°',2.84,.500,.05,'沿发顶往下看后脑、耳后和下颌的轮廓。'],
+  ['plus45','+45°',2.89,.500,.056,'从另一面检查刘海和脸颊之间的遮挡。'],
+  ['plus90','+90°',2.84,.500,.05,'观察长卷发与肩膀、衣领的衔接。'],
+  ['back','背面',2.87,.500,.045,'检查发束的弧度和发尾与衣领的间距。'],
+  ['street','街巷',3.04,.510,.19,'相机距角色 4.5 米。切换完整画面，查看街巷中的角色轮廓。'],
+  ['play','跟随视角',2.42,.417,.449,'游戏内的第三人称跟随镜头。可对照平时走动时看到的后脑和裙摆。']
+];
+let chosen=0,zoom=true,inOrbit=false,loaded=false,run=0;
+const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
+const tabs=document.querySelector('.tabs');
+angles.forEach(([key,title],i)=>{
+  const b=document.createElement('button'),thumb=new Image();
+  thumb.src='after/'+key+'.jpg';thumb.alt='';b.append(thumb,title);
+  b.onclick=()=>picture(i);tabs.append(b);
+});
+function scope(v){
+  zoom=v;shots.classList.toggle('zoom',v);
+  pressed(byId('closeup'),v);pressed(byId('full'),!v);
+  if(inOrbit)picture(chosen);
+}
+function mode(v){
+  inOrbit=v;shots.hidden=v;movies.hidden=transport.hidden=!v;
+  pressed(byId('orbit'),v);
+  byId('orbit').textContent=v?'←　返回对照':'↻　360° 环绕';
+  Array.from(tabs.children).forEach((b,i)=>pressed(b,!v&&chosen===i));
+}
+function picture(i){
+  pause();chosen=i;mode(false);
+  const [name,title,w,x,y,tip]=angles[i];
+  byId('scene').textContent=title;byId('note').textContent=tip;
+  shots.style.setProperty('--w',100*w+'%');
+  shots.style.setProperty('--x',(50-100*x*w)+'%');
+  shots.style.setProperty('--y',-75*y*w+'%');
+  shots.querySelectorAll('img').forEach((img,n)=>{
+    const file=versions[n]+'/'+name+'.jpg';
+    img.alt=(n?'调整后 · ':'调整前 · ')+title;
+    img.parentNode.href=file;img.src=file;
+  });
+}
+function pause(){
+  run++;for(const v of clips)v.pause();
+  byId('toggle').textContent='播放';
+}
+function position(t){
+  slider.value=t;readout.textContent=t.toFixed(1)+' / 8 s';
+}
+async function play(){
+  const stamp=++run;
+  if(first.ended||first.currentTime>=7.99)for(const v of clips)v.currentTime=0;
+  byId('toggle').textContent='暂停';
+  try{
+    await Promise.all(clips.map(v=>v.play()));
+    function sync(){
+      if(run!==stamp)return;
+      position(first.currentTime);
+      if(first.ended||second.ended){pause();position(8);return;}
+      if(!second.seeking&&Math.abs(first.currentTime-second.currentTime)>.075)second.currentTime=first.currentTime;
+      requestAnimationFrame(sync);
+    }
+    sync();
+  }catch(e){
+    if(stamp!==run)return;
+    pause();loaded=false;
+    byId('note').textContent='无法播放两段本地录像，可分别打开原片。';
+  }
+}
+byId('orbit').onclick=()=>{
+  if(inOrbit)return picture(chosen);
+  mode(true);
+  byId('scene').textContent='环绕一周';
+  byId('note').textContent='两版从正面同时开始。暂停后拖动进度条，可在同一角度观察发际线和侧脸。';
+  if(!loaded){clips.forEach((v,i)=>v.src=versions[i]+'/orbit.mp4');loaded=true;}
+  play();
+};
+byId('toggle').onclick=()=>byId('toggle').textContent==='暂停'?pause():play();
+slider.oninput=()=>{pause();const t=slider.valueAsNumber;for(const v of clips)v.currentTime=t;position(t);};
+byId('closeup').onclick=()=>scope(true);
+byId('full').onclick=()=>scope(false);
+document.addEventListener('keydown',e=>{
+  if(inOrbit||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();picture((chosen+(e.key==='ArrowLeft'?-1:1)+angles.length)%angles.length);
+  }
+});
+picture(0);
+</script></html>

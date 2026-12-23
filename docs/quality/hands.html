@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手套与握姿 · 原生同机位对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1624;color:#f5f4ef;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1500px;margin:auto;padding:24px 4% 50px}
+a{color:#8be2d2;text-underline-offset:4px}
+header,.bar,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,nav{justify-content:space-between}
+header{border-bottom:1px solid #354154;padding-bottom:16px;margin-bottom:24px}
+header b{font-size:18px;color:#ffca84;letter-spacing:.12em}
+h1{margin:0;font-size:clamp(26px,4vw,42px)}
+p,footer,small{color:#bcc9da}
+button{font:inherit;color:#e5e9f2;border:1px solid #475876;background:#1b273c;padding:6px 13px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:#193c41;color:#8be2d2;border-color:#61bdb2}
+button:hover{border-color:white}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 18px}
+figure{margin:0;min-width:0}
+figure a{overflow:hidden;border-radius:10px;background:#050812;display:block;aspect-ratio:16/9}
+figcaption{margin:0 0 8px;font-size:16px;color:#b4c1d6;font-weight:650}
+figure:last-child figcaption{color:#8be2d2}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.zoom img{transform-origin:0 0;transform:translate(var(--x),var(--y)) scale(var(--z))}
+article{margin-top:30px;padding-top:16px;border-top:1px solid #354154}
+h2{margin:0 0 12px}
+#cast{max-width:960px;width:100%;display:block;margin:16px auto 8px}
+#cast img{border-radius:10px}
+footer{margin-top:22px;padding:18px 0;border-top:1px solid #354154;font-size:14px}
+@media(max-width:820px){section{grid-template-columns:1fr}button{font-size:14px;padding:6px 10px}}
+</style>
+<main><header><b>毛绒反击　/　寂静村</b><a href="index.html">返回实机与试听</a></header>
+<nav><h1>手套与握姿</h1>
+<div class="bar"><button data-shot="side" aria-pressed="true">第三人称侧拍</button><button data-shot="reload">换弹</button><button data-shot="street">步枪</button><button data-shot="first">狙击</button><button data-shot="pistol">手枪</button></div></nav>
+<p id="note"></p>
+<section class="zoom">
+<figure><figcaption>改前　·　旧握姿</figcaption><a><img alt="上次的手掌"></a></figure>
+<figure><figcaption>改后　·　新版手套</figcaption><a><img alt="当前的手掌"></a></figure>
+</section>
+<nav><div class="bar"><button id="crop" aria-pressed="true">放大手部</button><button id="frame" aria-pressed="false">完整原帧</button></div><small>点图可查看原始分辨率</small></nav>
+<article><h2>七套造型的握姿</h2>
+<div id="looks" class="bar"></div>
+<a id="cast" href="fit-0.jpg"><img src="fit-0.jpg" alt="云悠悠握姿"></a>
+<small>网页房间的第 113 步。使用同一把狙击步枪和同一观测位置，点角色名切换造型。</small>
+</article>
+<footer>两边来自相同的回放输入、游戏步数和相机。第三人称使用检查握姿的固定侧机位，手枪来自网页房间，其余为原生离屏帧。改前为第一轮枪模更新后的画面。改后还包含<a href="../face-review/index.html">云悠悠的脸、头发和衣料调整</a>。<a href="reported-grip.png">最初反馈图</a>的角色、机位与此处不同。<br><a href="handling.mp4">连续动作侧拍</a>　·　<a href="loadout.mp4">六把枪第一人称</a>　·　<a href="gear.md">测试记录</a></footer>
+</main>
+<script>
+const shots={
+ side:['gear-side.png',.481,.534,3.25,'固定侧机位，第 318 步。看右手和袖口怎么衔接，以及左手的四指怎样绕到护木侧面。'],
+ reload:['gear-reload.png',.6,.794,2.42,'冲锋枪换弹，第 85 步。留意右手拇指根部和握把的接触，以及左手如何托住抽出的弹匣。'],
+ street:['gear-street.png',.607,.8,2.5,'突击步枪，第 75 步。比较虎口、护腕与枪托之间的间隙。'],
+ first:['gear-first.png',.604,.8,2.5,'狙击步枪，第 81 步。左手贴合前护木，右手固定在握把上。'],
+ pistol:['loadout-452.jpg',.645,.8125,2.66,'网页房间，第 452 步。左手靠拢右手，两根拇指并在握把左侧。']
+};
+const section=document.querySelector('section');
+function show(key){
+  const [file,x,y,z,note]=shots[key];
+  for(const b of document.querySelectorAll('[data-shot]'))b.setAttribute('aria-pressed',String(b.dataset.shot===key));
+  document.querySelector('#note').textContent=note;
+  section.style.setProperty('--x',(50-100*x*z)+'%');
+  section.style.setProperty('--y',(50-100*y*z)+'%');
+  section.style.setProperty('--z',z);
+  section.querySelectorAll('img').forEach((img,i)=>img.parentNode.href=img.src=(i?'':'palm-before-')+file);
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ if(b.dataset.shot)return show(b.dataset.shot);
+ const zoom=b.id==='crop';
+ section.classList.toggle('zoom',zoom);
+ for(const id of ['crop','frame'])document.getElementById(id).setAttribute('aria-pressed',String(b.id===id));
+});
+show('side');
+const cast=document.querySelector('#cast'),looks=document.querySelector('#looks');
+for(const [i,label] of ['云悠悠','灵狐者 · 深蓝','灵狐者 · 金色','夜玫瑰','零','斯沃特','奥摩'].entries()){
+ const b=document.createElement('button');b.textContent=label;
+ b.setAttribute('aria-pressed',String(i===0));looks.append(b);
+ b.onclick=()=>{
+   for(const t of looks.children)t.setAttribute('aria-pressed',String(t===b));
+   cast.href=cast.firstChild.src='fit-'+i+'.jpg';
+   cast.firstChild.alt=label+'握姿';
+ };
+}
+</script></html>

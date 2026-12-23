@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>毛绒反击 · Plush Strike（生化模式）</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Damage / Infection / Hero Screen Vignette -->
+    <div id="screen-vignette"></div>
+
+    <!-- Top Center Match Status Bar -->
+    <div id="hud-top" class="hidden">
+      <div class="team-pill human-pill">
+        <span class="pill-icon">🧸</span>
+        <span class="pill-label">佣兵</span>
+        <span id="hud-human-count" class="pill-count">12</span>
+      </div>
+      <div class="timer-box">
+        <div id="hud-phase-label" class="phase-label">准备守点</div>
+        <div id="hud-timer" class="timer-value">00:12</div>
+      </div>
+      <div class="team-pill zombie-pill">
+        <span id="hud-zombie-count" class="pill-count">0</span>
+        <span class="pill-label">幽灵</span>
+        <span class="pill-icon">👾</span>
+      </div>
+    </div>
+
+    <!-- Center Announcement Banner -->
+    <div id="center-banner" class="hidden">
+      <div id="banner-title" class="banner-title">生化倒计时</div>
+      <div id="banner-sub" class="banner-sub">寻找高台守点！距离病毒爆发还有 10 秒</div>
+    </div>
+
+    <!-- Hero Transform / Frenzy Prompt -->
+    <div id="action-prompt" class="hidden">
+      <span class="key-badge" id="action-prompt-key">E</span>
+      <span id="action-prompt-text">按 E 变身【毛绒幽灵猎手】！</span>
+    </div>
+
+    <!-- Top Right Killfeed -->
+    <div id="killfeed"></div>
+
+    <!-- Top Left Mini Radar & Controls Hint -->
+    <div id="hud-topleft" class="hidden">
+      <div class="radar-wrap">
+        <canvas id="minimap-canvas" width="144" height="144"></canvas>
+        <div class="radar-caption">生化酒店 · 雷达</div>
+      </div>
+      <div class="quick-hints">
+        <span><kbd>WASD</kbd> 移动</span>
+        <span><kbd>Space</kbd> 跳跃</span>
+        <span><kbd>1-4</kbd> 切武器</span>
+        <span><kbd>R</kbd> 换弹</span>
+        <span><kbd>V</kbd> 视角</span>
+        <span><kbd>G</kbd> 棉花雷</span>
+        <span><kbd>M</kbd> 静音</span>
+        <span><kbd>Esc</kbd> 菜单</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Crosshair + Hitmarker -->
+    <div id="crosshair" class="hidden">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+      <div id="hitmarker" class="hitmarker">
+        <span class="hm hm1"></span>
+        <span class="hm hm2"></span>
+        <span class="hm hm3"></span>
+        <span class="hm hm4"></span>
+      </div>
+      <div id="reload-ring" class="reload-ring hidden">换弹中...</div>
+      <div id="headshot-pop" class="headshot-pop hidden">HEADSHOT 爆头!</div>
+    </div>
+
+    <!-- Bottom Left Player Status (HP / Armor / Buff / Role) -->
+    <div id="hud-bottom-left" class="hidden">
+      <div class="role-row">
+        <span id="hud-role-badge" class="role-badge role-human">🧸 佣兵 · 飞虎队</span>
+        <span id="hud-buff-badge" class="buff-badge hidden">⚡ 士气 +0%</span>
+        <span id="hud-cam-badge" class="cam-badge">第一人称 (V)</span>
+      </div>
+      <div class="stat-bars">
+        <div class="stat-item hp-item">
+          <span class="stat-label">HP</span>
+          <div class="bar-track"><div id="hud-hp-bar" class="bar-fill hp-fill" style="width:100%"></div></div>
+          <span id="hud-hp-val" class="stat-val">100</span>
+        </div>
+        <div class="stat-item ap-item">
+          <span class="stat-label" id="hud-ap-label">棉甲</span>
+          <div class="bar-track"><div id="hud-ap-bar" class="bar-fill ap-fill" style="width:100%"></div></div>
+          <span id="hud-ap-val" class="stat-val">100</span>
+        </div>
+      </div>
+      <div class="score-row">
+        <span>击杀: <strong id="hud-kills">0</strong></span>
+        <span>总伤害: <strong id="hud-damage">0</strong></span>
+        <span>感染: <strong id="hud-infects">0</strong></span>
+      </div>
+    </div>
+
+    <!-- Bottom Right Weapon & Loadout Bar -->
+    <div id="hud-bottom-right" class="hidden">
+      <div id="weapon-slots" class="weapon-slots">
+        <div class="w-slot active" data-slot="0"><span class="slot-num">1</span><span class="slot-name" id="slot-name-0">M249</span></div>
+        <div class="w-slot" data-slot="1"><span class="slot-num">2</span><span class="slot-name" id="slot-name-1">沙鹰</span></div>
+        <div class="w-slot" data-slot="2"><span class="slot-num">3</span><span class="slot-name" id="slot-name-2">军用铁锹</span></div>
+        <div class="w-slot" data-slot="3"><span class="slot-num">4</span><span class="slot-name" id="slot-name-3">棉花雷</span></div>
+      </div>
+      <div class="ammo-panel">
+        <div id="hud-weapon-title" class="weapon-title">M249 绒绒加特林</div>
+        <div id="hud-weapon-quote" class="weapon-quote">压制火力，击退生化玩偶！</div>
+        <div class="ammo-numbers">
+          <span id="hud-ammo-mag" class="ammo-mag">100</span>
+          <span class="ammo-sep">/</span>
+          <span id="hud-ammo-reserve" class="ammo-reserve">300</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Damage Numbers Container -->
+    <div id="damage-layer"></div>
+
+    <!-- Start / Character & Weapon Selection Overlay (Live 3D Scene Behind!) -->
+    <div id="menu-overlay">
+      <div class="menu-card">
+        <div class="menu-header">
+          <div class="badge-stitch">🧵 THREE.JS · 棉花娃娃战术生化</div>
+          <h1>毛绒反击 <span class="sub-en">PLUSH STRIKE · BIOHAZARD</span></h1>
+          <p class="tagline">在阳光泳池喷泉「生化酒店」守点抗尸！近战/爆头可永久终结毛绒幽灵，残局按 E 变身幽灵猎手！</p>
+        </div>
+
+        <div class="selector-grid">
+          <!-- Character Picker -->
+          <div class="selector-section">
+            <h3>选择毛绒玩偶角色</h3>
+            <div class="card-row" id="char-picker">
+              <button class="pick-card active" data-char="feihu">
+                <span class="pick-emoji">🪖</span>
+                <span class="pick-name">飞虎队玩偶</span>
+                <span class="pick-desc">迷彩帽·耳麦·默认配铁锹</span>
+              </button>
+              <button class="pick-card" data-char="swat">
+                <span class="pick-emoji">🕶️</span>
+                <span class="pick-name">SWAT 玩偶</span>
+                <span class="pick-desc">护目镜·面罩·默认配手斧</span>
+              </button>
+              <button class="pick-card" data-char="officer">
+                <span class="pick-emoji">🎀</span>
+                <span class="pick-name">萌系女警官</span>
+                <span class="pick-desc">金发团子·船帽·默认配尼泊尔</span>
+              </button>
+              <button class="pick-card" data-char="beard">
+                <span class="pick-emoji">🦽</span>
+                <span class="pick-name">络腮胡老哥</span>
+                <span class="pick-desc">毛线帽·战地轮椅·配火焰马来剑</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Weapon Picker -->
+          <div class="selector-section">
+            <h3>选择主武器（强力击退）</h3>
+            <div class="card-row cols-3" id="primary-picker">
+              <button class="pick-card active" data-primary="m249">
+                <span class="pick-emoji">🔫</span>
+                <span class="pick-name">M249 绒绒机枪</span>
+                <span class="pick-desc">100发持续压制 · 守点之王</span>
+              </button>
+              <button class="pick-card" data-primary="spas12">
+                <span class="pick-emoji">💥</span>
+                <span class="pick-name">SPAS-12 棉花喷</span>
+                <span class="pick-desc">超高击退 · 一喷轰下高台</span>
+              </button>
+              <button class="pick-card" data-primary="ak47">
+                <span class="pick-emoji">🔥</span>
+                <span class="pick-name">AK-47 绒绒火麒麟</span>
+                <span class="pick-desc">高爆头伤害 · 精准点杀</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Melee Weapon Picker (From Reference Image!) -->
+          <div class="selector-section">
+            <h3>选择近战神器（右键重击 · 刀杀永久终结幽灵！）</h3>
+            <div class="card-row" id="melee-picker">
+              <button class="pick-card active" data-melee="shovel">
+                <span class="pick-emoji">⛏️</span>
+                <span class="pick-name">军用铁锹</span>
+                <span class="pick-desc">大范围横扫 · 飞虎队同款</span>
+              </button>
+              <button class="pick-card" data-melee="kris">
+                <span class="pick-emoji">🗡️</span>
+                <span class="pick-name">火焰马来剑</span>
+                <span class="pick-desc">“我的距离是最远的呢！”</span>
+              </button>
+              <button class="pick-card" data-melee="axe">
+                <span class="pick-emoji">🪓</span>
+                <span class="pick-name">轻型军用手斧</span>
+                <span class="pick-desc">极速劈砍 · 爆头高暴击</span>
+              </button>
+              <button class="pick-card" data-melee="kukri">
+                <span class="pick-emoji">🔪</span>
+                <span class="pick-name">尼泊尔军刀</span>
+                <span class="pick-desc">攻速与距离最均衡</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-footer">
+          <div class="mode-options">
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-thirdperson" />
+              <span>开局第三人称</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-start-zombie" />
+              <span>扮演母体幽灵</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-fur" checked />
+              <span>✨ 绒毛 Shader</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-postfx" checked />
+              <span>📷 景深 &amp; 柔光</span>
+            </label>
+            <button id="btn-import-glb" class="btn-glb" title="选择或直接拖拽 .glb 模型替换当前选中的毛绒角色">📦 导入 .glb</button>
+            <button id="btn-reset-glb" class="btn-glb hidden" title="恢复当前角色的内置玩偶">↺ 还原</button>
+            <input type="file" id="glb-file-input" accept=".glb,.gltf" class="hidden" />
+          </div>
+          <button id="btn-start" class="btn-play">开始生化对局 ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drag-and-drop GLB hint overlay & toast -->
+    <div id="glb-drop-overlay" class="hidden">
+      <div class="glb-drop-box">📦 松开鼠标，立即将此 <strong>.glb</strong> 替换到当前选中玩偶并套上毛绒 Shader！</div>
+    </div>
+    <div id="toast-pill" class="hidden"></div>
+
+    <!-- Pause / Resume Mini Overlay -->
+    <div id="pause-overlay" class="hidden">
+      <div class="pause-card">
+        <h2>游戏已暂停 🧸</h2>
+        <p>点击继续锁定鼠标瞄准，或返回更换毛绒角色与武器</p>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn-play">继续战斗 ▶</button>
+          <button id="btn-restart" class="btn-secondary">重新开局 ↻</button>
+          <button id="btn-back-menu" class="btn-secondary">更换角色 / 武器</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Round End Summary Modal -->
+    <div id="round-end-overlay" class="hidden">
+      <div class="end-card">
+        <div id="end-badge" class="end-badge">VICTORY</div>
+        <h2 id="end-title">佣兵阵营胜利！</h2>
+        <p id="end-desc">成功守住了毛绒生化酒店！</p>
+        <div class="end-stats">
+          <div class="end-stat"><span class="es-num" id="end-kills">0</span><span class="es-lbl">终结/击杀</span></div>
+          <div class="end-stat"><span class="es-num" id="end-damage">0</span><span class="es-lbl">输出伤害</span></div>
+          <div class="end-stat"><span class="es-num" id="end-infects">0</span><span class="es-lbl">感染数</span></div>
+        </div>
+        <div class="pause-actions">
+          <button id="btn-next-round" class="btn-play">再来一局 ▶</button>
+          <button id="btn-end-menu" class="btn-secondary">回大厅换装</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

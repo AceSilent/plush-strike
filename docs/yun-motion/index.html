@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 眨眼与发丝 | 毛绒反击</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--rose:#ffc4dd;--low:#b5bed2;--line:#383a4c}
+body{margin:0;background:radial-gradient(ellipse at 70% 0,#302138,transparent 55%),#0e111b;color:#fdf6fb;font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:0 3.2% 48px}
+header,nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.bar{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line);color:var(--low)}
+header b,small,a{color:var(--rose)}
+header b{font-size:17px;letter-spacing:.08em}
+a{text-underline-offset:4px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(22px,3vw,31px)}
+h2{font-size:21px}
+h1 span{color:var(--low);font-weight:400}
+.bar{margin:19px 0 13px}
+section{margin-top:32px;border-top:1px solid var(--line)}
+section p,footer{color:var(--low);font-size:14px}
+video{display:block;width:100%;aspect-ratio:16/9;max-height:66vh;background:#080a12;border-radius:14px}
+nav{margin-top:13px}
+button{border:1px solid #414458;border-radius:9px;background:#222536;color:inherit;cursor:pointer;font:inherit;padding:8px 14px}
+button:hover{border-color:var(--rose)}
+button[aria-pressed=true]{background:var(--rose);color:#34172a;border-color:transparent}
+nav a{margin-left:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{position:relative;overflow:hidden;border-radius:12px}
+figure a{display:block;aspect-ratio:4/3;position:relative}
+img{width:100%;display:block}
+#pair img{position:absolute;left:50%;top:0;transform:translateX(-50%);width:var(--zoom,166%)}
+figcaption{position:absolute;top:12px;left:12px;font-size:13px;padding:5px 11px;background:#121525e0;border-radius:7px;pointer-events:none}
+figure+figure figcaption{background:var(--rose);color:#321a27}
+#native{grid-template-columns:repeat(3,minmax(0,1fr))}
+#native a{color:#eadaea;text-align:center;text-decoration:none}
+#native img{border-radius:10px;margin-bottom:7px}
+footer{margin-top:25px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:720px){nav a{margin:0}button{padding:7px;font-size:13px}nav,.bar{gap:6px}.grid,#native{gap:5px}#pair figure a{aspect-ratio:.86}figcaption{top:5px;left:5px;font-size:11px;padding:3px 6px}#pair img{width:calc(var(--zoom,166%) * 1.29)}header{font-size:12px}#native{grid-template-columns:1fr}header b{font-size:14px}}
+</style>
+<main>
+<header><b>✦ 毛绒反击</b><a href="../yun-revision/index.html">新版立绘与实机对照 ↗</a><span>寂静村　/　网页实机　/　1080p · 60 fps</span></header>
+<div class="bar"><h1>云悠悠 <span>· 眨眼与发丝</span></h1><small>12 秒　/　静音</small></div>
+<video muted playsinline loop controls preload="metadata" src="yun.mp4" poster="open.jpg" aria-label="云悠悠转头、眨眼和持枪的网页实机回放"></video>
+<nav aria-label="录像片段">
+<button data-t="0" aria-pressed="true">完整回放</button>
+<button data-t="1.39" data-rate=".25">眨眼 · ¼ 速</button>
+<button data-t="2.18" data-rate=".5">转头 · ½ 速</button>
+<button data-t="4.33">发尾侧拍</button>
+<button data-t="7.2">移动与射击</button>
+<a href="yun.mp4">打开原片 ↗</a>
+</nav>
+<section>
+<div class="bar"><h2>同机位对照</h2><nav aria-label="对比视角">
+<button data-view="detail" aria-pressed="true">特写</button><button data-view="side">侧面</button>
+<button data-view="back">后脑</button><button data-view="front">正面</button>
+</nav></div>
+<div id="pair" class="grid">
+<figure><a><img alt="上一版云悠悠"></a><figcaption>上一版</figcaption></figure>
+<figure><a><img alt="新版云悠悠"></a><figcaption>新版</figcaption></figure>
+</div>
+<p>同一局第 222 步，点击图片查看原帧。</p>
+</section>
+<section><div class="bar"><h2>原生版 · 同一段动作</h2><p>独立回放，保留游戏界面</p></div>
+<div id="native" class="grid">
+<a href="../quality/gear-gaze.png"><img src="../quality/gear-gaze.png" alt="睁眼">第 58 步　望向右侧</a>
+<a href="../quality/gear-blink.png"><img src="../quality/gear-blink.png" alt="闭眼">第 98 步　眨眼</a>
+<a href="../quality/gear-glance.png"><img src="../quality/gear-glance.png" alt="转移视线">第 177 步　视线移回</a>
+</div></section>
+<footer>视频使用网页房间的固定步长回放，画面来自游戏渲染器。观察镜头跟随角色，隐藏界面。<br>种子 101　·　720 帧　·　<a href="../quality/index.html">查看武器与动作</a></footer>
+</main>
+<script>
+const player=document.querySelector('video');
+const press=(sel,b)=>document.querySelectorAll(sel).forEach(el=>el.setAttribute('aria-pressed',el===b));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+  press('[data-t]',b);player.currentTime=Number(b.dataset.t);
+  player.playbackRate=Number(b.dataset.rate||1);
+  player.play().catch(()=>player.controls=true);
+});
+const pair=document.getElementById('pair');
+function show(btn){
+  press('[data-view]',btn);
+  const key=btn.dataset.view;
+  pair.style.setProperty('--zoom',({detail:166,side:224,back:228,front:232})[key]+'%');
+  pair.querySelectorAll('img').forEach((img,i)=>{
+    img.src=(i?'stills/':'../face-review/after/')+key+'.jpg';
+    img.parentNode.href=img.src;
+    img.style.left=key==='side'?'66%':'50%';
+    img.style.top=key==='detail'?'0':'-6%';
+  });
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b));
+show(document.querySelector('[data-view]'));
+</script>
+</html>

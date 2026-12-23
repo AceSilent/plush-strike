@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 画质对照</title>
+<style>
+  :root{color-scheme:dark;--gold:#ffe0b3;--ink:#19191d;--dim:#c6c4ca;--stroke:#444248}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ink);color:#fffaf1;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  main{width:min(95vw,1920px,max(900px,calc((100vh - 184px)*16/9)));margin:auto;padding:17px 0}
+  header,.mark,nav,.row,button,footer,.files,a{display:flex;align-items:center}
+  header,.row,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mark{gap:12px}
+  .mark svg{color:var(--gold)}
+  h1{font-size:20px;letter-spacing:.04em;font-weight:600;line-height:1.3;margin:0}
+  small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+  nav{gap:4px}
+  button,a{color:var(--dim);text-decoration:none;gap:8px;justify-content:center;white-space:nowrap;cursor:pointer}
+  button{min-height:36px;border-radius:6px;background:transparent;border:1px solid transparent;padding:0 11px;font:inherit}
+  button:hover{background:#302e35;color:white}
+  button:focus-visible,a:focus-visible,figure:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+  button[aria-pressed=true]{background:var(--gold);color:#302315;font-weight:600}
+  #lenses{border:1px solid var(--stroke);padding:3px;border-radius:9px}
+  #lenses button{min-height:32px;padding-inline:16px}
+  figure{margin:14px 0;border-radius:8px;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#232625;--cut:50%}
+  figure img,#slider{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;margin:0}
+  #left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #slider{z-index:1;appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+  #slider::-moz-range-thumb{width:1px;height:1px;border:0}
+  #line{position:absolute;inset-block:0;left:var(--cut);border-left:2px solid white;transform:translateX(-50%);filter:drop-shadow(0 1px 4px #15252188)}
+  #line svg{position:absolute;left:-1px;top:81%;transform:translate(-50%,-50%);background:white;border-radius:50%;color:#222a26}
+  .tag{position:absolute;top:14px;color:white;font-size:13px;background:#141715dc;padding:5px 11px;border-radius:4px}
+  #a{left:14px}#b{right:14px}
+  #choices button{padding:5px 11px 5px 6px}
+  .keys{display:flex;align-items:center;gap:5px}
+  kbd{color:#eee8e2;background:#27272b;border:1px solid var(--stroke);border-radius:4px;padding:1px 5px;font:12px/1.3 ui-monospace,monospace}
+  kbd:not(:first-child){margin-left:6px}
+  #choices img{width:54px;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+  #pairs button{border-color:var(--stroke);font-size:13px}
+  #pairs button[aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#322d24}
+  .compare-label{color:var(--dim);display:flex;gap:6px;align-items:center;font-size:13px;margin-right:6px}
+  footer{margin-top:12px;font-size:13px;color:var(--dim)}
+  .files{gap:20px}
+  a{color:var(--gold);gap:5px}
+  a:hover{color:white}
+  a:after{content:"↗";font-size:16px}
+  @media(max-width:1080px),(max-height:770px){
+    #choices img{display:none}
+    #choices button{padding:0 10px}
+    #pairs button{padding:0 9px}
+  }
+  @media(max-width:890px){
+    #choices,#pairs{width:100%}
+    .keys{display:none}
+    .row{gap:8px}
+    .row button{flex:1;padding:0}
+    .tag{top:8px;font-size:11px;padding:3px 6px}
+    #a{left:8px}#b{right:8px}
+    #line svg{width:29px;height:29px}
+  }
+  @media(max-width:580px){
+    main{padding:12px 0}
+    h1{font-size:18px}
+    body,#pairs button{font-size:12px}
+    #lenses{width:100%}
+    #choices{display:grid;grid-template-columns:1fr 1fr}
+    #lenses button{flex:1;min-height:36px;padding-inline:4px}
+    #pairs button{padding:0 2px}
+    button{min-height:42px}
+    .compare-label{display:none}
+    footer{gap:6px;font-size:12px}
+    figure{margin:10px 0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">
+      <svg width="38" height="40" viewBox="0 0 38 40" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 36V19a16 16 0 0 1 32 0v17ZM3 30l17-8 15 5M3 35l17-7 15 5"/>
+        <circle cx="17" cy="15" r="4" fill="currentColor"/>
+      </svg>
+      <div><h1>云悠悠 · 画质对照</h1><small>UE 5.9　实机截图</small></div>
+    </div>
+    <nav id="lenses" aria-label="机位">
+      <button value="close" aria-pressed="true" aria-keyshortcuts="1">近景</button>
+      <button value="full" aria-pressed="false" aria-keyshortcuts="2">全身</button>
+      <button value="wide" aria-pressed="false" aria-keyshortcuts="3">游戏视距</button>
+    </nav>
+  </header>
+  <figure id="frame">
+    <img id="right" src="new-close.png" alt="新版 · 近景" draggable="false" fetchpriority="high">
+    <div id="compare" hidden>
+      <img id="left" alt="" draggable="false">
+      <span class="tag" id="a">上版</span><span class="tag" id="b">新版</span>
+      <div id="line" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/>
+        </svg>
+      </div>
+      <input id="slider" type="range" min="0" max="100" value="50" aria-label="拖动分界线对比两张截图">
+    </div>
+  </figure>
+  <div class="row">
+    <nav id="choices" aria-label="单张截图">
+      <button value="new" aria-pressed="true"><img alt="">新版</button>
+      <button value="old" aria-pressed="false"><img alt="">上版</button>
+      <button value="gray" aria-pressed="false"><img alt="">新版灰白</button>
+      <button value="oldgray" aria-pressed="false"><img alt="">上版灰白</button>
+    </nav>
+    <nav id="pairs" aria-label="拖动对照">
+      <span class="compare-label">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 1v18M7 4H2v12h5m6 0h5V4h-5"/>
+        </svg>
+        拖动对照
+      </span>
+      <button value="new" aria-pressed="false">前后对照</button>
+      <button value="gray" aria-pressed="false">灰白对照</button>
+    </nav>
+  </div>
+  <footer>
+    <span id="note" aria-live="polite">新版 · 近景</span>
+    <div class="keys" aria-label="快捷键">
+      <kbd>1–3</kbd>机位 <kbd>A</kbd>上版 <kbd>B</kbd>新版 <kbd>D</kbd>对照 <kbd>G</kbd>灰白
+    </div>
+    <div class="files">
+      <a id="originalA" target="_blank" rel="noopener" hidden></a>
+      <a id="originalB" target="_blank" rel="noopener" href="new-close.png">新版原图</a>
+    </div>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const buttons = id => $(id).querySelectorAll('button');
+  const names = {new:'新版', old:'上版', gray:'新版灰白', oldgray:'上版灰白'};
+  const paths = {new:'new', old:'../day/new', gray:'gray', oldgray:'../day/gray'};
+  const lenses = {close:'近景', full:'全身', wide:'游戏视距'};
+  const versions = {new:['old','new'], gray:['oldgray','gray']};
+  let lens = 'close', scene = 'new', comparing = false;
+  const group = () => versions.gray.includes(scene) ? 'gray' : 'new';
+  const file = id => paths[id] + '-' + lens + '.png';
+
+  function updateCut() {
+    const cut = Number($('slider').value);
+    $('frame').style.setProperty('--cut', cut + '%');
+    $('slider').setAttribute('aria-valuetext', '上版 '+cut+'%，新版 '+(100-cut)+'%');
+    $('a').hidden = cut < 19;
+    $('b').hidden = cut > 81;
+  }
+
+  function display(image,link,id) {
+    $(image).src = $(link).href = file(id);
+    $(image).alt = names[id] + ' · ' + lenses[lens];
+    $(link).textContent = names[id] + '原图';
+  }
+
+  function render() {
+    const [past,present] = versions[group()];
+    display('right','originalB',comparing ? present : scene);
+    $('compare').hidden = $('originalA').hidden = !comparing;
+    if (comparing) {
+      display('left','originalA',past);
+      updateCut();
+    }
+    const label = group() === 'gray' ? '灰白对照' : '前后对照';
+    $('note').textContent = (comparing ? label : names[scene]) + ' · ' + lenses[lens]
+      + (comparing ? '　拖动或按 ← →' : '');
+    for (const b of buttons('lenses')) b.setAttribute('aria-pressed', b.value === lens);
+    for (const b of buttons('pairs')) b.setAttribute('aria-pressed', comparing && b.value === group());
+    for (const b of buttons('choices')) {
+      b.setAttribute('aria-pressed', !comparing && b.value === scene);
+      b.firstElementChild.src = file(b.value);
+    }
+  }
+
+  function single(id) {
+    comparing = false;
+    scene = id;
+    render();
+  }
+
+  function pair(id) {
+    if (!comparing || ['0','100'].includes($('slider').value)) $('slider').value = 50;
+    if (id !== group()) scene = versions[id][1];
+    comparing = true;
+    render();
+    $('slider').focus({preventScroll:true});
+  }
+
+  for (const b of buttons('lenses')) b.onclick = () => { lens = b.value; render(); };
+  for (const b of buttons('choices')) b.onclick = () => single(b.value);
+  for (const b of buttons('pairs')) b.onclick = () => pair(b.value);
+  $('slider').oninput = updateCut;
+
+  document.addEventListener('keydown',event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    const key = event.key.toLowerCase();
+    if (comparing && (key === 'arrowleft' || key === 'arrowright')) {
+      if (event.target === $('slider')) return;
+      const next = Number($('slider').value) + (key === 'arrowleft' ? -1 : 1);
+      $('slider').value = Math.max(0, Math.min(100, next));
+      updateCut();
+      event.preventDefault();
+      return;
+    }
+    if (event.repeat) return;
+    const [past,present] = versions[group()];
+    if (['1','2','3'].includes(key)) {
+      lens = ['close','full','wide'][Number(key)-1];
+      render();
+    } else if (key === 'a') single(past);
+    else if (key === 'b') single(present);
+    else if (key === 'd') comparing ? single(scene) : pair(group());
+    else if (key === 'escape' && comparing) single(scene);
+    else if (key === 'g') {
+      const other = group() === 'gray' ? 'new' : 'gray';
+      if (comparing) pair(other);
+      else single(versions[other][scene === past ? 0 : 1]);
+    } else return;
+    event.preventDefault();
+  });
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  rooms:
+    image: node:22-bookworm-slim
+    user: node
+    working_dir: /srv
+    restart: unless-stopped
+    init: true
+    read_only: true
+    environment:
+      PLUSH_ORIGIN: "https://${GAME_DOMAIN:?set GAME_DOMAIN in .env}"
+    command: ["node", "rooms.cjs", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:4396:4396"
+    volumes:
+      - ./rooms.cjs:/srv/rooms.cjs:ro
+      - ./www:/srv/www:ro
+      - ./Gear:/srv/Gear:ro

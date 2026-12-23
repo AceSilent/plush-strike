@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 山城露台</title>
+<style>
+  :root{color-scheme:dark;--gold:#f8d4ac;--ink:#101114;--dim:#c5c2c1;--stroke:#393a40}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse 64% 36% at 26% 0%,#252020,transparent),var(--ink);color:#fffaf1;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  main{width:min(95vw,1920px,max(900px,calc((100vh - 192px)*16/9)));margin:auto;padding:16px 0}
+  header,.mark,.toolbar,nav,.row,button,footer,.files,a{display:flex;align-items:center}
+  header,.row,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mark{gap:12px}
+  .mark svg{color:var(--gold)}
+  h1{font-size:21px;letter-spacing:.06em;font-weight:600;line-height:1.3;margin:0}
+  small{font-size:11px;letter-spacing:.18em;color:var(--dim)}
+  .toolbar{gap:14px}
+  nav{gap:4px}
+  button,a{color:var(--dim);text-decoration:none;gap:7px;justify-content:center;white-space:nowrap;cursor:pointer}
+  button{min-height:38px;border-radius:6px;background:transparent;border:1px solid transparent;padding:0 12px;font:inherit}
+  button:hover{background:#2a292c;color:white}
+  button:focus-visible,a:focus-visible,figure:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+  button[aria-pressed=true]{background:var(--gold);color:#302315;font-weight:600}
+  #videos{gap:6px}
+  #videos button{border-color:var(--stroke)}
+  #videos button:before{content:"";width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+  #lenses{border:1px solid var(--stroke);padding:3px;border-radius:9px}
+  #lenses button{min-height:30px}
+  figure{margin:14px 0;border-radius:8px;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#080809;box-shadow:0 12px 42px #0004;--cut:50%}
+  figure img,figure video,#slider{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;margin:0}
+  #left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #slider{z-index:1;appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+  #slider::-moz-range-thumb{width:1px;height:1px;border:0}
+  #line{position:absolute;inset-block:0;left:var(--cut);border-left:2px solid white;transform:translateX(-50%);filter:drop-shadow(0 1px 4px #15252188)}
+  #line svg{position:absolute;left:-1px;top:81%;transform:translate(-50%,-50%);background:white;border-radius:50%;color:#222a26}
+  .tag{position:absolute;top:14px;color:white;font-size:13px;background:#151418e6;padding:5px 11px;border-radius:4px}
+  #a{left:14px}#b{right:14px}
+  #choices button{padding:4px 10px 4px 5px}
+  #choices img{width:54px;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+  #pairs button{border-color:var(--stroke);font-size:13px}
+  #pairs .short{display:none}
+  #pairs button[aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#322d24}
+  .group-label{color:var(--dim);font-size:13px;margin-right:6px}
+  footer{border-top:1px solid var(--stroke);padding-top:9px;margin-top:11px;font-size:13px;color:var(--dim)}
+  .keys{display:flex;align-items:center;gap:5px}
+  kbd{color:#eee8e2;background:#27272b;border:1px solid var(--stroke);border-radius:4px;padding:1px 5px;font:12px/1.3 ui-monospace,monospace}
+  kbd:not(:first-child){margin-left:5px}
+  .files{gap:16px}
+  a{color:var(--gold);gap:5px}
+  a:hover{color:white}
+  a:after{content:"↗";font-size:16px}
+  @media(max-width:1120px),(max-height:800px){
+    #choices img{display:none}
+    #choices button,#pairs button{padding:0 10px}
+    .keys{display:none}
+  }
+  @media(max-width:920px){
+    #pairs .short{display:inline}
+    #pairs .long{display:none}
+  }
+  @media(max-width:840px){
+    .toolbar{width:100%;justify-content:space-between}
+    #choices,#pairs{width:100%}
+    .row{gap:8px}
+    .row button{flex:1}
+    .group-label{width:54px}
+    .tag{top:8px;font-size:11px;padding:3px 6px}
+    #a{left:8px}#b{right:8px}
+    #line svg{width:29px;height:29px}
+  }
+  @media(max-width:560px){
+    main{padding:12px 0}
+    h1{font-size:18px}
+    .toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+    button{flex:1;min-height:40px}
+    #lenses button{min-height:34px}
+    body,#pairs button{font-size:12px}
+    .group-label{display:none}
+    #choices button,#pairs button{padding:0 2px}
+    footer{gap:6px;font-size:12px}
+    figure{margin:10px 0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 12V4h8m18 0h8v8M3 30l11-15 6 8 5-5 12 12M3 36h34"/>
+        <circle cx="25" cy="10" r="3" fill="currentColor"/>
+        <path d="M10 30h20m-17 6v-6m14 6v-6"/>
+      </svg>
+      <div><h1>云悠悠 · 山城露台</h1><small>UE 5.9　实机影像</small></div>
+    </div>
+    <div class="toolbar">
+      <nav id="videos" aria-label="播放视频">
+        <button value="motion" aria-label="山城露台视频" aria-pressed="true" aria-keyshortcuts="V">山城露台</button>
+        <button value="reel" aria-label="上版庭院视频" aria-pressed="false" aria-keyshortcuts="P">上版庭院</button>
+      </nav>
+      <nav id="lenses" aria-label="截图机位">
+        <button value="close" aria-pressed="false" aria-keyshortcuts="1">近景</button>
+        <button value="full" aria-pressed="false" aria-keyshortcuts="2">全身</button>
+        <button value="wide" aria-pressed="false" aria-keyshortcuts="3">游戏视距</button>
+      </nav>
+    </div>
+  </header>
+  <figure id="frame">
+    <video id="reel" src="motion.mp4" poster="new-full.png" width="1920" height="1080" autoplay loop muted playsinline controls aria-label="山城露台实机视频"></video>
+    <img id="right" alt="" hidden draggable="false">
+    <div id="compare" hidden>
+      <img id="left" alt="" draggable="false">
+      <span class="tag" id="a">上版庭院</span><span class="tag" id="b">山城露台</span>
+      <div id="line" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/>
+        </svg>
+      </div>
+      <input id="slider" type="range" min="0" max="100" value="50" aria-label="拖动分界线对比两张截图">
+    </div>
+  </figure>
+  <div class="row">
+    <nav id="choices" aria-label="单张截图">
+      <span class="group-label">单张截图</span>
+      <button value="new" aria-pressed="false" aria-keyshortcuts="B"><img alt="" src="new-full.png">山城露台</button>
+      <button value="light" aria-pressed="false" aria-keyshortcuts="L"><img alt="" src="light-full.png">庭院新光</button>
+      <button value="old" aria-pressed="false" aria-keyshortcuts="A"><img alt="" src="../expression/new-full.png">上版庭院</button>
+    </nav>
+    <nav id="pairs" aria-label="同机位拖动对照">
+      <span class="group-label">拖动对照</span>
+      <button value="pair" aria-pressed="false" aria-keyshortcuts="D" aria-label="前后对照，上版庭院与山城露台">
+        <span class="long">上版庭院 / 山城露台</span><span class="short">前后对照</span>
+      </button>
+      <button value="scene" aria-pressed="false" aria-keyshortcuts="S" aria-label="场景对照，庭院新光与山城露台">
+        <span class="long">庭院新光 / 山城露台</span><span class="short">场景对照</span>
+      </button>
+      <button value="lighting" aria-pressed="false" aria-keyshortcuts="G" aria-label="光照对照，上版庭院与庭院新光">
+        <span class="long">上版庭院 / 庭院新光</span><span class="short">光照对照</span>
+      </button>
+    </nav>
+  </div>
+  <footer>
+    <span id="note" aria-live="polite">山城露台 · 实机视频</span>
+    <div class="keys" aria-label="快捷键">
+      <kbd>V</kbd>新版视频 <kbd>P</kbd>上版视频 <kbd>1–3</kbd>机位 <kbd>D</kbd>前后对照 <kbd>S</kbd>场景对照 <kbd>G</kbd>光照对照
+    </div>
+    <div class="files">
+      <a id="originalA" target="_blank" rel="noopener" hidden></a>
+      <a id="originalB" target="_blank" rel="noopener" hidden></a>
+      <a id="originalVideo" target="_blank" rel="noopener" href="motion.mp4">打开原视频</a>
+    </div>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const buttons = id => $(id).querySelectorAll('button');
+  const labels = {new:'山城露台', light:'庭院新光', old:'上版庭院'};
+  const lenses = {close:'近景', full:'全身', wide:'游戏视距'};
+  const paths = {old:'../expression/new', light:'light', new:'new'};
+  const movies = {
+    motion:{name:'new', src:'motion.mp4', poster:'new-full.png'},
+    reel:{name:'old', src:'../expression/reel.mp4', poster:'../expression/new-close.png'}
+  };
+  const pairs = {
+    pair:{left:'old', right:'new', name:'前后对照'},
+    scene:{left:'light', right:'new', name:'场景对照'},
+    lighting:{left:'old', right:'light', name:'光照对照'}
+  };
+  const groups = ['videos','lenses','choices','pairs'];
+  let mode = 'motion', lens = 'full';
+  const shot = version => paths[version] + '-' + lens + '.png';
+
+  function updateCut() {
+    const cut = Number($('slider').value);
+    $('frame').style.setProperty('--cut', cut + '%');
+    const {left,right} = pairs[mode];
+    $('slider').setAttribute('aria-valuetext', labels[left] + ' ' + cut + '%，' + labels[right] + ' ' + (100-cut) + '%');
+    $('a').hidden = cut < 24;
+    $('b').hidden = cut > 76;
+  }
+
+  function display(image, link, id) {
+    $(image).src = $(link).href = shot(id);
+    $(image).alt = labels[id] + ' · ' + lenses[lens];
+    $(link).textContent = labels[id] + '原图';
+  }
+
+  function render() {
+    const movie = movies[mode], pair = pairs[mode], video = $('reel');
+    video.hidden = $('originalVideo').hidden = !movie;
+    $('right').hidden = $('originalB').hidden = !!movie;
+    $('compare').hidden = $('originalA').hidden = !pair;
+    if (movie) {
+      if (video.getAttribute('src') !== movie.src) {
+        video.pause();
+        video.poster = movie.poster;
+        video.src = movie.src;
+        video.muted = true;
+      }
+      video.setAttribute('aria-label', labels[movie.name] + '实机视频');
+      $('originalVideo').href = movie.src;
+      $('note').textContent = labels[movie.name] + ' · 实机视频';
+      video.play().catch(() => {}); // Native controls remain usable when autoplay is blocked.
+    } else {
+      video.pause();
+      display('right','originalB',pair?.right ?? mode);
+      if (pair) {
+        display('left','originalA',pair.left);
+        $('a').textContent = labels[pair.left];
+        $('b').textContent = labels[pair.right];
+        updateCut();
+      }
+      const label = pair?.name ?? labels[mode];
+      $('note').textContent = label + ' · ' + lenses[lens] + (pair ? '　拖动或按 ← →' : '');
+    }
+    for (const id of groups) {
+      for (const b of buttons(id)) {
+        b.setAttribute('aria-pressed', id === 'lenses' ? !movie && b.value === lens : b.value === mode);
+        if (id === 'choices') b.firstElementChild.src = shot(b.value);
+      }
+    }
+  }
+
+  function select(id) {
+    if (Object.hasOwn(lenses,id)) {
+      lens = id;
+      if (movies[mode]) mode = movies[mode].name;
+    } else {
+      if (pairs[id] && (!pairs[mode] || ['0','100'].includes($('slider').value))) $('slider').value = 50;
+      mode = id;
+    }
+    render();
+    if (pairs[mode]) $('slider').focus({preventScroll:true});
+  }
+
+  for (const id of groups) {
+    for (const b of buttons(id)) b.onclick = () => select(b.value);
+  }
+  $('slider').oninput = updateCut;
+
+  document.addEventListener('keydown',event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    const key = event.key.toLowerCase();
+    if (pairs[mode] && (key === 'arrowleft' || key === 'arrowright')) {
+      if (event.target === $('slider')) return;
+      const next = Number($('slider').value) + (key === 'arrowleft' ? -1 : 1);
+      $('slider').value = Math.max(0, Math.min(100, next));
+      updateCut();
+      event.preventDefault();
+      return;
+    }
+    if (event.repeat) return;
+    const keys = {1:'close', 2:'full', 3:'wide', a:'old', b:'new', l:'light', v:'motion', p:'reel', d:'pair', s:'scene', g:'lighting'};
+    if (key === 'escape' && pairs[mode]) select(pairs[mode].right);
+    else if (Object.hasOwn(keys,key)) select(keys[key]);
+    else return;
+    event.preventDefault();
+  });
+  render();
+</script>
+</body>
+</html>

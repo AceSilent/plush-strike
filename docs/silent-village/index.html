@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寂静村 · 毛绒反击</title>
+<style>
+:root{--paper:#ecf3ff;--muted:#a0aec8;--accent:#ffc486;--border:#304260;--night:#101b30;--blue:#83c8ff;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--paper);background:#091120;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 19% 0%,#182947 0,transparent 66%);min-height:100dvh}
+main{width:min(1420px,93vw);margin:auto;padding:20px 0 46px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(30px,3vw,46px);font-weight:650;line-height:1.2}h2{font-size:23px}b{font-weight:600}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+small,aside p,header p,.hint,footer{color:var(--muted);font-size:14px}
+nav,header,footer,.flex{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{padding:18px 0 20px}header p{margin-top:9px}
+.strap{font:600 12px/1.4 "Segoe UI",sans-serif;letter-spacing:.22em;color:var(--accent);display:flex;gap:12px;align-items:center}
+.strap:before{content:"";height:2px;width:22px;background:var(--accent)}
+button,.action{font:inherit;background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px 15px;cursor:pointer;color:inherit}
+button:hover,.action:hover{background:#233654;text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--accent)}
+@media(min-width:931px) and (max-height:800px){main{padding-top:13px}header{padding:8px 0}header p{margin-top:6px}h1{font-size:30px}aside{padding:15px}aside p{margin-bottom:10px}.timeline{gap:2px}.timeline button{padding:5px 10px}}
+nav{border-bottom:1px solid var(--border);margin-bottom:20px;gap:10px}
+nav button{border:none;color:var(--muted);border-radius:0;border-bottom:3px solid transparent;padding:9px 14px}
+nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent);font-weight:600}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,26%);gap:20px;align-items:start}
+aside{border:1px solid var(--border);border-radius:13px;padding:21px;background:#121f36}
+aside p{margin:6px 0 17px}
+video,.panel,figure img{width:100%;display:block;border-radius:12px;overflow:hidden;background:#050a14}
+video,.wide{aspect-ratio:16/9;object-fit:contain}
+.hint{margin:10px 0}
+.timeline{display:grid;gap:5px}
+.timeline button,.places button{display:flex;text-align:left;align-items:center;gap:15px;border:1px solid transparent;padding:8px 11px}
+.timeline button span,.places span{color:var(--blue);font-variant-numeric:tabular-nums;font-size:14px}
+.timeline button.active,.places button.active,.chips button.active{background:#293951;color:var(--accent);border-color:#465a78}
+.timeline button.active span,.places button.active span{color:inherit}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#slider{position:relative;isolation:isolate;--cut:50%;aspect-ratio:586/389}
+#slider img{width:100%;position:absolute;inset:0}
+#ref{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#split{position:absolute;inset:0 auto 0 var(--cut);width:2px;background:white;pointer-events:none}
+#split:after{content:"↔";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:42px;line-height:42px;background:#f6e9d7;color:#281924;font-size:24px;text-align:center;border-radius:50%}
+#slider input{position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:ew-resize;opacity:0}
+#slider:focus-within{outline:2px solid var(--accent)}
+.tag{position:absolute;top:13px;left:13px;padding:4px 11px;background:#061020cc;border-radius:6px;font-size:13px;pointer-events:none}
+.tag.right{right:13px;left:auto}
+#map{position:relative;width:min(100%,80vh);margin:auto}
+#map img{display:block;width:100%}
+#map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:31px;height:31px;padding:0;font-size:15px;background:#0e213df5;border:1px solid #b9d4fc;box-shadow:0 3px 13px #0008;font-weight:600}
+#map button.active{background:var(--accent);color:#21151c;border-color:white}
+#mapGrid{grid-template-columns:minmax(0,1fr) minmax(290px,38%)}
+#detail{display:block;font-size:14px;color:var(--blue);margin:17px 0 5px}
+#pick{width:100%;display:block;border-radius:7px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips button{font-size:14px;padding:7px 11px}
+#photos{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+figcaption{padding-top:6px;color:#c1cce0;font-size:14px}
+footer{margin-top:30px;padding-top:17px;border-top:1px solid var(--border)}
+kbd{border:1px solid #536581;border-radius:5px;background:#1c2a40;padding:1px 6px;color:white}
+@media(max-width:930px){
+.layout,#mapGrid{grid-template-columns:1fr;gap:10px}
+#map{max-width:560px}#pick{max-width:410px}
+.timeline{grid-template-columns:1fr 1fr}aside{padding:16px}
+aside p{margin-bottom:8px}nav{gap:0;justify-content:space-between}nav button{padding:8px}
+}
+@media(max-width:580px){
+main{width:94vw;padding-top:15px}header{gap:11px;padding:15px 0}
+header p{font-size:13px}.action{font-size:13px;padding:6px 10px}
+.timeline button,.places button{padding:6px 4px;font-size:13px;gap:8px}
+.timeline button span{font-size:12px}.flex{gap:7px}
+nav button{padding:6px 3px;font-size:14px}nav{margin-bottom:12px}
+#photos{grid-template-columns:1fr}.tag{font-size:11px;top:7px;left:7px}.tag.right{left:auto;right:7px}
+#map button{width:24px;height:24px;font-size:13px}h2{font-size:19px}
+}
+</style>
+<main>
+<div class="strap">毛绒反击　/　经典生化</div>
+<header><div><h1>寂静村</h1><p>街巷、长廊和两层屋顶　·　12 人房间　·　6 个守点</p></div>
+ <div class="flex"><a class="action" href="walk.mp4">打开连跳视频 ↗</a><a class="action" href="survey.png">查看俯视大图 ↗</a></div></header>
+<nav aria-label="实机展示">
+<button data-page="movie">实机回放</button><button data-page="compare">俯视对照</button>
+<button data-page="holds">守点与高差</button><button data-page="frames">实机截图</button></nav>
+<section id="movie" class="layout">
+ <div><video id="walk" playsinline controls loop muted preload="metadata" poster="web/village-second.png" src="walk.mp4"></video>
+ <p class="hint">网页客户端录制　·　1920 × 1080　·　30 帧/秒　·　8 秒，无声</p>
+ <a class="action" href="../stair-review/stairs.mp4">西侧楼梯上下行对比　·　60 帧/秒 ↗</a></div>
+ <aside><h2>从街面到屋顶</h2><p>点选时间可以暂停在对应动作。两次起跳都使用对局中的常规移动。</p><div class="timeline" id="moments"></div>
+ <small>画面来自种子 11 的固定输入回放。两端使用同一份地图碰撞与移动规则。</small></aside>
+</section>
+<section id="compare" class="layout" hidden>
+ <div><div id="slider" class="panel">
+ <img src="survey.png" alt="Echo 俯视画面"><img id="ref" src="reference.jpg" alt="上传的寂静村参考图">
+ <div id="split"></div><span class="tag" id="lLabel">参考图</span><span class="tag right" id="rLabel">Echo</span>
+ <input id="cut" type="range" min="0" max="100" value="50" aria-label="参考图显示比例"></div>
+ <p class="hint">拖动分隔线对照两张图。原图 586 × 389，实机俯视图 1758 × 1167。</p></div>
+ <aside><h2>按原图估算机位</h2><p>以中央楼近角、左侧霓虹楼、前景平台和钟楼的相对位置校准视角。俯视图使用原生场景的模型和灯光，隐藏了玩家与界面。</p>
+ <div class="chips"><button data-cut="100">参考图</button><button data-cut="50">对照</button><button data-cut="0">实机俯视</button></div>
+ <p style="margin-top:22px">原图没有比例尺。背街、钟楼背面、外圈楼梯和被遮挡的连接处按可通行空间补建。高差已用本项目的角色测试，不能据此推断原版的准确尺寸。</p>
+ <div class="flex"><a href="reference.jpg">参考图 ↗</a><a href="survey.png">实机俯视 ↗</a></div></aside>
+</section>
+<section id="holds" hidden>
+ <div class="layout" id="mapGrid">
+ <div class="panel" id="map"><img src="top.png" alt="从正上方看寂静村"></div>
+ <aside><h2>六个守点</h2><p>点击编号切换。标高以街面为零，单位沿用 Echo 场景。</p>
+ <div class="places" id="placeList"></div>
+ <b id="detail"></b><p id="why"></p>
+ <a id="openPic"><img id="pick" alt="对应路线实机"></a><small id="location"></small>
+ </aside></div>
+ <p class="hint">建模时用角色逐段测试了矮台连跳、跨巷、后廊货箱到屋顶以及东侧断桥。所有 12 个出生点都有步行路线通往每个守点。</p>
+</section>
+<section id="frames" hidden>
+ <div class="flex" style="margin-bottom:18px"><div class="chips" id="filters"></div><small>点击图片查看完整分辨率。</small></div>
+ <div id="photos"></div></section>
+<footer><span>Windows 版用 <kbd>H</kbd> 进入寂静村，<kbd>V</kbd> 切换视角。网页房间由房主选择地图。</span><a href="../../releases/plush-strike-online.zip" download>下载网页联机包 ↓</a></footer>
+</main>
+<script>
+const by=id=>document.getElementById(id),pages=[...document.querySelectorAll('nav button')],v=by('walk');
+function tab(id){
+ for(const b of pages){
+   b.setAttribute('aria-selected',String(b.dataset.page===id));
+   by(b.dataset.page).hidden=b.dataset.page!==id;
+ }
+ if(id!=='movie')v.pause();
+}
+pages.forEach(b=>b.onclick=()=>{location.hash='view-'+b.dataset.page;tab(b.dataset.page);window.scrollTo(0,0)});
+const fromHash=()=>tab(pages.find(b=>b.dataset.page===location.hash.slice(1).replace(/^view-/,""))?.dataset.page||'movie');
+window.onhashchange=fromHash;fromHash();
+function button(target,text,onClick){
+ const b=document.createElement('button');b.textContent=text;b.onclick=onClick;by(target).append(b);return b;
+}
+const samples=[[26,'接近中央矮台'],[60,'第一跳腾空'],[68,'落上矮台'],[110,'跃向折返平台'],[118,'站稳转向'],[234,'登上中央楼'],[326,'转向钟楼'],[504,'回望霓虹楼']];
+const moments=samples.map(([tick,name])=>{
+ const t=(tick-26)/60,b=button('moments',name,()=>{v.pause();v.currentTime=t;update()});
+ const tag=document.createElement('span');tag.textContent=t.toFixed(2)+' s';b.prepend(tag);return [b,t];
+});
+function update(){moments.forEach(([b,t],i)=>b.classList.toggle('active',v.currentTime>=t-.01&&v.currentTime<(moments[i+1]?.[1]??9)-.01))}
+v.ontimeupdate=update;update();
+function split(x){
+ by('cut').value=x;by('slider').style.setProperty('--cut',x+'%');
+ by('lLabel').hidden=x<20;by('rLabel').hidden=x>80;
+ document.querySelectorAll('[data-cut]').forEach(b=>b.classList.toggle('active',+b.dataset.cut===+x));
+}
+by('cut').oninput=e=>split(e.target.value);
+document.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>split(b.dataset.cut));split(50);
+const places=[
+ ['中央楼',1,-4,4.25,'从街面跃上 1.125 高的矮台，再跳上 2.25 高的折返平台，沿侧梯登顶。也可从东侧步行上楼。','landing','中央折返平台 · 第三人称'],
+ ['霓虹楼',-10.2,1.15,4.5,'左侧高楼有临街长梯和后街入口。经侧边通风台可以跨过巷子，落在中央楼上层楼梯。','panorama','从中央楼回看霓虹楼 · 第一人称'],
+ ['前景露台',10.75,11.9,2.5,'前景平台与长廊连接。台边木箱形成另一条上行路线，下方保留通行空间。','gallery','街面望向外围长廊 · 第一人称'],
+ ['东侧长廊',15.2,-6.25,2.5,'贴着钟楼右侧外墙延伸，前段留出 2 个单位的断口。楼梯和高架之间可以助跑起跳。','arcade','钟楼和东侧长廊 · 第一人称'],
+ ['后街天桥',-2.25,-11,2.5,'中央楼背后保留上下两条通路。上层可经木箱跳回屋顶，下层可直接从桥下穿行。','alley','中央楼背街 · 第一人称'],
+ ['西侧长廊',-5.5,12.75,2.5,'从西侧台阶走上长廊，也可以从临街箱子跳上平台。廊下通道通往另一侧。','web/village-deck','从屋顶看前景平台 · 网页回放']
+];
+function focusPlace(i){
+ const [name,x,z,y,info,pic,caption]=places[i];
+ by('detail').textContent=(i+1)+'　'+name+'　·　标高 '+y.toFixed(2);by('why').textContent=info;
+ by('openPic').href=by('pick').src=pic+'.png';by('location').textContent=caption;
+ document.querySelectorAll('[data-marker]').forEach(b=>b.classList.toggle('active',+b.dataset.marker===i));
+}
+places.forEach(([name,x,z,y],i)=>{
+ const s=50/(Math.tan(16*Math.PI/180)*(68-y)),b=button('map',i+1,()=>focusPlace(i));
+ b.title=name;b.style.left=(50+x*s)+'%';b.style.top=(50+z*s)+'%';
+ const item=button('placeList',name,()=>focusPlace(i));const id=document.createElement('span');id.textContent=i+1;
+ item.prepend(id);b.dataset.marker=item.dataset.marker=i;
+});focusPlace(0);
+const shots=[
+ ['第一人称',[['court','中央街口'],['street','霓虹楼侧梯'],['lantern','临街霓虹灯'],['arcade','钟楼下方'],['alley','后街和桥底'],['watch','从广场看钟楼'],['panorama','回望霓虹楼'],['gallery','外围长廊'],['roof','中央屋顶']]],
+ ['第三人称',[['leap','跨上中央矮台'],['landing','跳向折返平台'],['stair','上层楼梯'],['tower','钟楼朝向'],['edge','屋顶边缘'],['return','跨巷视角']]],
+ ['网页联机',[['web/session-lobby','角色大厅'],['web/session-room','新地图房间'],['web/session-first','街面 · 第一人称'],['web/session-third','街面 · 第三人称'],['web/session-platform','中央平台'],['web/session-sign','前往霓虹楼'],['web/session-clock','钟楼前沿']]]
+];
+function showShots(i){
+ by('photos').replaceChildren();buttons.forEach((b,j)=>b.classList.toggle('active',i===j));
+ for(const [file,title] of shots[i][1]){
+   const f=document.createElement('figure'),a=document.createElement('a'),img=new Image(),caption=document.createElement('figcaption');
+   img.src=a.href=file+'.png';img.loading='lazy';img.alt=caption.textContent=title;img.className='wide';
+   a.append(img);f.append(a,caption);by('photos').append(f);
+ }
+}
+const buttons=shots.map(([label],i)=>button('filters',label,()=>showShots(i)));
+showShots(0);
+</script></html>

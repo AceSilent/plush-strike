@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · UE 5.9 实机对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181620;color:#f8f3ff;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(95vw,144vh,1600px);margin:3vh auto}header,nav,footer,aside{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+small{font:bold 11px monospace;letter-spacing:2px;color:#d8b3f2}h1{font-size:clamp(21px,2.2vw,32px);line-height:1.35;margin:2px 0}
+button{cursor:pointer;border:1px solid #484357;color:#efeafd;border-radius:7px;background:#272432;padding:8px 14px;font:inherit}
+button:hover{border-color:#d4baf5}button[aria-pressed=true]{background:#e7ccfc;color:#20162a}
+figure{margin:16px 0;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:8px;background:#292434;--cut:46%}
+img,input{position:absolute;inset:0;margin:0;width:100%;height:100%}#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+input{opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2}figure:focus-within{outline:2px solid #e7ccfc}
+i{position:absolute;left:var(--cut);top:0;bottom:0;border-left:2px solid #fff;filter:drop-shadow(0 1px 4px #15142666)}
+i:after{content:"◀  ▶";white-space:pre;position:absolute;top:84%;transform:translate(-50%,-50%);background:white;color:#25212c;width:42px;line-height:42px;text-align:center;font-style:normal;font-size:12px;border-radius:50%}
+b{position:absolute;top:12px;left:12px;font-size:clamp(10px,1.1vw,15px);background:#181420dd;padding:4px 10px;border-radius:4px;font-weight:500}
+#r{left:auto;right:12px}a{color:#e3c7ff;text-decoration:none}a:hover{text-decoration:underline}p{margin:0;color:#ded6e7}aside{margin-top:14px;border-top:1px solid #40394d;padding-top:12px;font-size:13px;color:#afa9bf;justify-content:flex-start;gap:16px}
+@media(max-width:800px){nav{gap:6px}button{padding:6px;font-size:13px}b{top:4px;left:4px}#r{right:4px}}
+</style>
+<main>
+<header><div><small>UE 5.9　/　1920 × 1080</small><h1>云悠悠 · 毛绒质感对照</h1></div><nav></nav></header>
+<figure>
+<img id="right" alt="调整后"><img id="left" alt="调整前"><i></i>
+<b id="l"></b><b id="r"></b>
+<input type="range" min="0" max="100" value="46" aria-label="拖动比较两张实机截图">
+</figure>
+<footer><p id="hint"></p><nav><a id="lfile" target="_blank">左侧原图 ↗</a><a id="rfile" target="_blank">右侧原图 ↗</a></nav></footer>
+<aside>拖动白线或按方向键比较。面数对照使用同一张 4K 原贴图，平滑版重新烘焙了脸部颜色。<a href="pair.png">同框全身</a><a href="distance.png">游戏视距</a><a href="shoes.png">鞋头修正</a><a href="angles.png">侧面与背面</a><a href="../../yun-youyou/plush.png">毛绒参考图</a></aside>
+</main>
+<script>
+const views=[
+ ['面部平滑','prior-close','close','上版 · 31 万面','平滑版 · 31 万面','对比额头中线、两颊的压痕和嘴下到下巴的竖缝。'],
+ ['正面','prior-tuned','tuned','上版 · 正面','平滑版 · 正面','两张图使用同一机位和灯光，观察下巴轮廓和脸颊的明暗过渡。'],
+ ['材质与法线','raw-close','prior-close','31 万面 · 导入版','31 万面 · 材质调整后','看眼睑、嘴角的白斑，以及发缝里的高光。'],
+ ['三角面数','low-close','raw-close','51,716 面','309,968 面','保持材质方案，比较睫毛边缘、眉梢和卷发细节。'],
+ ['全身','raw','tuned','31 万面 · 调整前','31 万面 · 调整后','对照裙褶、袖口反光和鞋头轮廓。'],
+ ['上轮角色','../before/uniform','close','上一轮 · 沙隼','本轮 · 云悠悠','相同摄影棚与镜头，角色、服装和姿态不同。']
+];
+const get=id=>document.getElementById(id), range=document.querySelector('input');
+range.oninput=()=>document.querySelector('figure').style.setProperty('--cut',range.value+'%');
+for(const [label,left,right,l,r,note] of views){
+ const button=document.createElement('button');
+ button.textContent=label;
+ button.onclick=()=>{
+   for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+   get('left').src=get('lfile').href=left+'.png';get('right').src=get('rfile').href=right+'.png';
+   get('l').textContent=get('left').alt=l; get('r').textContent=get('right').alt=r;
+   get('hint').textContent=note;
+ };
+ document.querySelector('nav').append(button);
+}
+document.querySelector('button').click();
+</script>
+</html>

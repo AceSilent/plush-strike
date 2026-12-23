@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>寂静村 · 第一人称比例测试</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#85ecd4;--gold:#ffdc86;--panel:rgba(13,26,43,.9);--border:1px solid #b5d4eb40}
+body{margin:0;overflow:hidden;background:#19283a;color:#eef8ff;font:14px/1.45 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#view{display:block;position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+#view:focus{outline:none}
+.panel{background:var(--panel);box-shadow:0 9px 24px #1022361c;border:var(--border);border-radius:16px}
+header,nav,.row,.controls,button{display:flex;align-items:center;gap:10px}
+header{position:fixed;left:22px;top:20px;padding:11px 17px;gap:14px}
+h1,h2,p{margin:0}h1{font-size:19px;letter-spacing:.08em}h2{font-size:19px}
+small,p{font-size:13px;color:#b9cbdc}button{color:inherit;border:1px solid transparent;font:inherit;background:none;padding:8px 13px;cursor:pointer;border-radius:11px;font-weight:600;justify-content:center}
+button:focus-visible,button:hover{background:#ffffff13;border-color:#ffffff68}
+button[aria-pressed=true]{background:var(--teal);color:#123831}button[aria-pressed=true] kbd{color:#134f47;border-color:#134f4780}
+nav{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:5px;gap:4px}
+nav button{font-size:16px;gap:8px;min-width:100px}kbd{display:inline-grid;place-items:center;color:#dcf6ff;font:600 12px/19px "Segoe UI",sans-serif;min-width:21px;padding:0 4px;border:1px solid #9dbacf70;border-radius:5px}
+#maps{position:fixed;top:20px;right:22px;width:clamp(180px,18vw,260px);padding:11px;pointer-events:none}
+#maps .row{justify-content:space-between;font-size:13px;padding:0 2px}
+#map{display:block;width:100%;margin:7px 0}
+b{color:var(--teal)}.gold{color:var(--gold)}span{white-space:nowrap}
+#gain{position:fixed;left:50%;top:85px;transform:translateX(-50%);padding:5px 12px;background:#101e32be;border-radius:14px;letter-spacing:.04em;font-size:13px;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#fff;border:1px solid #2d4159;box-shadow:0 1px 4px #1d2b3b90;pointer-events:none}
+#stations{position:fixed;left:22px;bottom:22px;padding:15px 17px 12px;width:min(432px,46vw)}
+#stations .titleRow{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#stations p{margin:6px 0 12px}
+#stops{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#stops button{background:#b5cbe012;font-size:13px;padding:7px 0}
+#stops button[aria-pressed=true]{border-color:#ffe5a54d;background:#f9ce681f;color:var(--gold)}
+#actions{position:fixed;right:22px;bottom:22px;padding:13px 16px}
+#actions .controls{justify-content:space-between;gap:14px;color:#c7d6e6}
+#actions .controls+.controls{margin-top:11px}
+#actions kbd{margin-right:4px}
+#lock{font-size:13px;min-width:102px;border:1px solid #99dfd596;color:var(--teal);padding:6px 9px}
+#reset{color:var(--gold);padding:6px 9px}
+#issue{position:fixed;inset:35% 20% auto;text-align:center;padding:15px}
+[hidden]{display:none!important}
+@media(max-width:1050px){header{padding:7px 13px}header small{display:none}nav button{min-width:80px;padding:8px}#actions{font-size:12px}#actions .controls{gap:7px}#stations{width:43vw}}
+@media(max-width:780px),(max-height:520px){header{left:10px;top:10px}header h1{font-size:15px}nav{top:10px;left:auto;transform:none;right:10px}nav button{font-size:13px;padding:3px;min-width:63px}nav kbd,#gain,#maps{display:none}#actions{bottom:8px;right:8px;padding:5px}#actions .controls:first-child,#actions .controls span{display:none}#stations{bottom:8px;left:8px;padding:6px 8px;width:min(375px,58vw)}#stations p{display:none}#stations h2{font-size:14px}#stops button{padding:3px 0;font-size:11px}}
+</style>
+<canvas id="view" tabindex="0" aria-label="第一人称关卡测试"></canvas>
+<header class="panel"><h1>寂静村 · 灰盒</h1><small>仅测比例与通行<br>独立试玩，非正式地图</small></header>
+<nav class="panel" aria-label="选择地图宽度">
+<button data-width="36"><kbd>1</kbd>36 m</button>
+<button data-width="45"><kbd>2</kbd>45 m</button>
+<button data-width="54"><kbd>3</kbd>54 m</button>
+</nav>
+<div id="gain">切换尺寸会回到当前起点</div>
+<aside class="panel" id="maps"><div class="row"><b>路线定位</b><span>北 ↑</span></div>
+<canvas id="map" width="560" height="560"></canvas>
+<div class="row"><span class="gold">◆ 守点</span><span>地面网格 1 m</span></div></aside>
+<div id="cross"></div>
+<section id="stations" class="panel">
+<div class="titleRow"><h2 id="station"></h2><small id="telemetry"></small></div>
+<p id="hint"></p><div id="stops" role="group" aria-label="选择测试起点"></div>
+</section>
+<aside id="actions" class="panel">
+<div class="controls"><span><kbd>WASD</kbd>移动</span><span><kbd>空格</kbd>跳跃</span><span>拖动或方向键转向</span></div>
+<div class="controls"><span><kbd>Esc</kbd>释放鼠标</span><button id="reset"><kbd>R</kbd>回起点</button><button id="lock">锁定鼠标</button></div>
+</aside>
+<div id="issue" hidden class="panel" role="alert">无法启动 3D 预览，请用启用硬件加速的桌面浏览器重新打开。</div>
+<!--APP-->
+</html>

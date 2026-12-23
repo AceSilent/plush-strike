@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 立绘与实机</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--pink:#ffc5d9;--line:#3a3a4d;--soft:#c3c4d5}
+body{margin:0;background:radial-gradient(ellipse 75% 38% at 74% -8%,#392a41,transparent),#10121d;color:#f6f5fb;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(94%,1260px);margin:auto;padding:0 0 48px}
+header,.bar,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{margin:0 0 22px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+header b, a{color:var(--pink)}
+header b{font-size:17px;letter-spacing:.08em}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(23px,2.55vw,30px)}
+h1 span{color:var(--soft);font-weight:400}
+h2{font-size:22px}
+a{text-underline-offset:5px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;color:inherit;background:#202335;padding:7px 13px}
+button:hover{border-color:var(--pink)}
+button[aria-pressed=true]{background:var(--pink);border-color:transparent;color:#301725;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure{border-radius:11px;overflow:hidden;background:#1c1f2e}
+figure a{display:block;position:relative;overflow:hidden;aspect-ratio:1.09}
+img{display:block;width:100%}
+#pair img{width:var(--w,174%);position:absolute;left:var(--x,50%);top:var(--y,0);transform:translateX(-50%)}
+#pair figure:first-child img{width:139%;left:50%;top:-2%}
+#pair.full a{aspect-ratio:.66}
+#pair.full img{height:104%;width:auto;top:-2%}
+#pair.full figure:first-child img{height:101%;width:auto;top:0}
+figcaption{padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+figcaption span{font-size:13px;color:var(--soft)}
+figure:last-child figcaption{background:var(--pink);color:#2c1728;font-weight:bold}
+figure:last-child figcaption span{color:#55354a}
+.bar{margin:18px 0 15px}
+p,small{font-size:14px;color:var(--soft)}
+p{margin:11px 0 0}
+section{border-top:1px solid var(--line);margin-top:23px;padding-top:3px}
+video{width:100%;display:block;max-height:67vh;aspect-ratio:16/9;background:#090a11;border-radius:12px}
+#clip{margin-top:13px}
+#clip a{margin-left:auto}
+.native img{border-radius:10px;margin-bottom:6px}
+.native a{text-align:center;text-decoration:none;color:var(--soft)}
+@media(max-width:720px){
+ header{margin-bottom:12px;font-size:12px}header b{font-size:14px}
+ nav,.bar{gap:5px}button{font-size:13px;padding:6px 10px}#clip a{margin:0}
+ p,small{font-size:12px}.grid{gap:5px}figcaption span{display:none}figcaption{font-size:12px;padding:6px}
+ #pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pair figure:first-child{grid-column:span 2;width:50%;justify-self:center}
+ .native{grid-template-columns:1fr}.native a{margin:0 0 8px}
+}
+</style>
+<main>
+<header><b>✦ 毛绒反击</b><span>寂静村　/　<a href="yun.mp4">12 秒实机视频 ↗</a></span></header>
+<div class="bar">
+<h1>云悠悠 <span>· 立绘与实机</span></h1>
+<nav aria-label="对比机位">
+<button data-view="open">近景</button><button data-view="front">全身</button>
+<button data-view="detail">斜侧</button><button data-view="blink">闭眼</button>
+<button data-view="side">侧面</button>
+</nav></div>
+<div class="grid" id="pair">
+<figure><a href="../character-art/yun-wave.png"><img src="../character-art/yun-wave.png" alt="招手立绘"></a><figcaption>参考立绘 <span>招手姿态</span></figcaption></figure>
+<figure><a><img alt="上一版云悠悠"></a><figcaption>上一版 <span>网页实机</span></figcaption></figure>
+<figure><a><img alt="新版云悠悠"></a><figcaption>新版 <span>网页实机</span></figcaption></figure>
+</div>
+<p>两版实机采用相同的回放输入和机位。点图可看完整原帧，选择「全身」可以对比头顶到下巴占全身的比例。</p>
+<section>
+<div class="bar"><h2>转头与持枪</h2><nav aria-label="视频版本">
+<button data-take="old">上一版</button><button data-take="new" aria-pressed="true">新版</button>
+</nav></div>
+<video muted playsinline loop controls preload="metadata" src="yun.mp4" poster="open.jpg" aria-label="云悠悠在寂静村的实机回放"></video>
+<nav id="clip" aria-label="录像片段">
+<button data-t="0" aria-pressed="true">完整回放</button>
+<button data-t="1.39" data-rate=".25">眨眼 · ¼ 速</button>
+<button data-t="2.18" data-rate=".5">转头 · ½ 速</button>
+<button data-t="4.33">侧面</button>
+<button data-t="7.2">移动与射击</button>
+<a href="yun.mp4">打开原片 ↗</a>
+</nav>
+<p><a href="pair.mp4">并排播放 · 左旧右新</a>　切换版本时保留播放位置。网页房间固定步长回放，使用观察镜头，隐藏界面。1080p · 60 帧/秒 · 静音。</p>
+</section>
+<section><div class="bar"><h2>原生版</h2><small>独立离屏回放 · 保留游戏界面</small></div>
+<div class="grid native">
+<a href="gear-gaze.png"><img src="gear-gaze.png" alt="正面持枪">望向一侧</a>
+<a href="gear-blink.png"><img src="gear-blink.png" alt="眨眼">闭眼</a>
+<a href="gear-side.png"><img src="gear-side.png" alt="侧面持枪">持枪侧面</a>
+</div></section>
+</main>
+<script>
+const qs=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+const player=qs('video'),pair=qs('#pair');
+const press=(sel,b)=>all(sel).forEach(el=>el.setAttribute('aria-pressed',el===b));
+all('[data-t]').forEach(b=>b.onclick=()=>{
+  press('[data-t]',b);
+  player.currentTime=Number(b.dataset.t);player.playbackRate=Number(b.dataset.rate||1);
+  player.play().catch(()=>player.controls=true);
+});
+all('[data-take]').forEach(b=>b.onclick=()=>{
+  if(b.getAttribute('aria-pressed')==='true')return;
+  const time=player.currentTime,rate=player.playbackRate,resume=!player.paused;
+  const path=b.dataset.take==='old'?'../yun-motion/':'';
+  press('[data-take]',b);
+  player.poster=path+'open.jpg';player.src=qs('#clip a').href=path+'yun.mp4';
+  player.onloadedmetadata=()=>{
+    player.currentTime=time;player.playbackRate=rate;
+    if(resume)player.play().catch(()=>player.controls=true);
+  };
+});
+function show(btn){
+  press('[data-view]',btn);
+  const key=btn.dataset.view,full=key==='front'||key==='side';
+  pair.classList.toggle('full',full);
+  pair.style.setProperty('--w',key==='detail'?'178%':'183%');
+  pair.style.setProperty('--x',key==='side'?'72%':'50%');
+  pair.style.setProperty('--y',key==='detail'?'-1%':'0');
+  pair.querySelectorAll('figure:not(:first-child) img').forEach((img,i)=>{
+    img.src=(i?'':'../yun-motion/')+(['open','blink'].includes(key)?'':'stills/')+key+'.jpg';
+    img.parentNode.href=img.src;
+  });
+}
+all('[data-view]').forEach(b=>b.onclick=()=>show(b));
+show(qs('[data-view]'));
+</script>
+</html>

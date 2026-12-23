@@ -1,0 +1,4 @@
+# Optional for an existing HTTPS proxy. Set GAME_DOMAIN in Caddy's environment.
+{$GAME_DOMAIN} {
+    reverse_proxy 127.0.0.1:4396
+}

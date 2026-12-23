@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毛绒反击 · 寂静村实机</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1220;color:#f4f3ea;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1270px;margin:auto;padding:24px 4% 70px}
+header,nav,.buttons,.modes,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding-bottom:18px;border-bottom:1px solid #333c53}
+a{color:#95ead4;text-underline-offset:4px}
+nav a{font-size:14px;text-decoration:none;color:#d3dced;margin-left:9px}
+a:hover{text-decoration:underline}
+header b{color:#ffcf86;font-size:17px;letter-spacing:.08em}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.3;letter-spacing:.02em}
+h2{font-size:22px;margin-bottom:12px}
+p,figcaption,small,footer{color:#b2bed1}p{margin:8px 0 18px}
+section{border-top:1px solid #30394d;padding:25px 0}
+.lead{padding:25px 0 17px}
+.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(245px,1fr);gap:24px}
+video,img{width:100%;display:block;border-radius:10px;background:#070b13;aspect-ratio:16/9}
+audio{width:100%;height:42px;display:block;margin:14px 0 5px}
+aside{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+aside>strong{font-size:16px;margin-bottom:3px}
+button,.go{font:inherit;border:1px solid #425172;color:#e6ecf8;background:#1b253a;border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover,.go:hover{background:#253454;border-color:#80a5d4;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid #ffcf86;outline-offset:3px}
+button[aria-pressed=true]{background:#253f44;border-color:#76d7c3;color:#96f2df}
+aside button{display:flex;align-items:center;gap:12px;text-align:left}
+aside button span,.num{color:#ffcf86;font-size:14px;font-weight:600}
+aside button b{margin-left:auto;font-size:12px;font-weight:500;color:#a2bbc9}
+aside .go{margin-top:auto;text-align:center;border-color:#77c8b8;color:#82e8cd}
+figcaption,small{display:block;font-size:13px;margin:8px 0 0}
+.modes{gap:6px}.modes button{font-size:14px;padding:5px 10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.picbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.picbar button{padding:5px 12px;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:left;margin-top:12px}
+th,td{padding:9px 0;border-bottom:1px solid #30394d}
+th{color:#b1bfd3;font-weight:400}
+td:last-child,th:last-child{text-align:right}td:last-child{color:#95ead4}
+.ear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ear button{font-size:14px;padding:8px 4px}
+.ear button span{color:#98a7bf;margin-right:6px;font-size:12px}
+.ear button:last-child{grid-column:1/-1}
+footer{border-top:1px solid #30394d;padding-top:20px}
+@media(max-width:840px){.layout,.two{grid-template-columns:1fr;gap:16px}header{gap:4px}nav a{margin:0 8px 0 0}.lead{gap:10px}h2{font-size:20px}.ear button{font-size:13px}}
+@media(max-width:460px){.ear{grid-template-columns:1fr 1fr}table{font-size:13px}}
+</style>
+<main>
+<header><b>寂静村　 /　36 米旧版</b><nav>
+<a href="#compare">同机位对照</a><a href="#sound">音色试听</a><a href="village-layout.html">俯视路线</a><a href="scale-walk.html">比例试走 ↗</a>
+</nav></header>
+<div class="row lead"><h1>街巷交火与毛绒受击</h1><small>网页实机回放　·　1280 × 720　·　60 帧 / 秒</small></div>
+<div class="layout">
+<figure>
+<video controls playsinline preload="metadata" src="legacy-impact.mp4" poster="legacy-impact-3.jpg"></video>
+<figcaption>从同一房间存档安排两名角色的起始位置后，用游戏输入回放。只录制渲染画面，未叠加网页界面。音轨根据同局事件离线混音。<a href="legacy-impact.mp4">原片</a></figcaption>
+</figure>
+<aside>
+<strong>选择片段</strong>
+<button data-time="0"><span>00:00</span>店前平台<b>第一人称</b></button>
+<button data-time="4"><span>00:04</span>连续命中<b>第三人称</b></button>
+<button data-time="7"><span>00:07</span>钟楼前街<b>近距离</b></button>
+<div class="modes">
+<button data-rate="1" aria-pressed="true">原速</button>
+<button data-rate=".5">½ 倍</button>
+<button data-rate=".25">¼ 倍</button>
+<button id="inspect">慢放命中</button>
+</div>
+<small>慢放从第 7.5 秒开始。留意被击中的一侧、向后退步和同色卷线。恢复原速后可听枪声和换弹。</small>
+<a class="go" href="scale-walk.html">试走 36 / 45 / 54 米街区　↗</a>
+</aside>
+</div>
+<section class="two" id="compare" style="margin-top:22px">
+<div>
+<h2>屋顶与街巷</h2>
+<div class="picbar"><button data-look="roof" aria-pressed="true">屋顶</button><button data-look="street">街巷</button>
+<button data-rev="0">改动前</button><button data-rev="1" aria-pressed="true">改动后</button></div>
+<figure><a id="large" href="legacy-native-impact-wide.png"><img id="scene" alt="屋顶原生实机" src="legacy-native-impact-wide.png"></a><figcaption id="caption">原生版 · 屋顶，同一帧比较背景街区。点击查看原图。</figcaption></figure>
+</div>
+<div>
+<h2>生化外观免费预选</h2>
+<div class="picbar"><button data-role="0" aria-pressed="true">网页房间</button><button data-role="1">原生准备期</button><button data-role="2">变身后</button></div>
+<figure><a id="bioLarge" href="web-bio-room.png"><img id="bio" alt="网页生化外观选择" src="web-bio-room.png"></a><figcaption>网页在房间或大厅的「生化」页选，原生在准备期按 Y 切换。五个外观含两个变体，选装不改变母体身份、生命或伤害。</figcaption></figure>
+</div>
+</section>
+<section class="two" id="sound">
+<div>
+<h2>六套装备试听（现版）</h2>
+<div class="ear"></div>
+<audio controls preload="metadata" src="six-voices.wav"></audio>
+<small>单项每段 2 秒，依次为切换、两次射击与装填。末段是轻重受击和声源方位。用播放器可以连续试听。<a href="six-voices.wav">立体声原音</a></small>
+</div>
+<div>
+<h2>迎面跑来时，能推退多少</h2>
+<table><thead><tr><th>单次命中母体</th><th>原版</th><th>本次</th></tr></thead>
+<tbody><tr><td>静止受普通命中，¼ 秒后</td><td>退 18.2 cm</td><td>退 39.4 cm</td></tr>
+<tr><td>跑动受重击，最远后退</td><td>0.3 cm</td><td>13.9 cm</td></tr>
+<tr><td>跑动受重击，¼ 秒后</td><td>进 92.7 cm</td><td>进 59.1 cm</td></tr></tbody></table>
+<small>寂静村种子 11，平地、按住前进的对照组 ¼ 秒走 146 cm。重击用霰弹枪，普通命中用突击步枪。表内“原版”指本项目改动前。<a href="legacy-native-impact.png">原生命中近景</a></small>
+</div>
+</section>
+<footer>旧版外框宽 36 米。<a href="index.html">查看新版 54 米实战录像</a>　<a href="village-layout.html">对照 72 条路线</a>　·　<a href="../stair-review/stairs.mp4">楼梯回放</a>　·　<a href="plush-impact-detail.png">受击概念图</a></footer>
+</main>
+<script>
+const el=s=>document.querySelector(s),video=el('video'),audio=el('audio');
+const group=(key,value)=>document.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(value))));
+let stop=Infinity,look='roof',rev=1;
+const names=['突击步枪','冲锋枪','霰弹枪','狙击步枪','三连发步枪','手枪','毛绒命中 · 左右声源 · 隔墙'];
+names.forEach((s,i)=>{
+ const b=document.createElement('button');b.dataset.sound=i;
+ b.innerHTML='<span>0'+(i+1)+'</span>'+s;el('.ear').append(b);
+});
+let cycle;
+function listen(){
+ if(!audio.paused&&audio.currentTime>=stop){audio.pause();stop=Infinity;}
+ if(!audio.paused)cycle=requestAnimationFrame(listen);
+}
+audio.onplay=()=>{video.pause();cancelAnimationFrame(cycle);listen();};
+audio.onpause=()=>{cancelAnimationFrame(cycle);stop=Infinity;group('sound','');};
+audio.ontimeupdate=()=>{if(!audio.paused)group('sound',Math.min(6,Math.floor(audio.currentTime/2)));};
+video.onplay=()=>audio.pause();
+video.ontimeupdate=()=>group('time',video.currentTime>=7?7:video.currentTime>=4?4:0);
+video.onratechange=()=>group('rate',video.playbackRate);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.time!==undefined||b.id==='inspect'){
+   video.playbackRate=b.id==='inspect'?.25:1;
+   video.currentTime=b.id==='inspect'?7.5:Number(d.time);
+   video.play();
+ }else if(d.rate){video.playbackRate=Number(d.rate);}
+ else if(d.sound!==undefined){
+   const i=Number(d.sound);
+   audio.currentTime=i*2;stop=i===6?Infinity:(i+1)*2;
+   group('sound',i);audio.play();
+ }else if(d.look||d.rev!==undefined){
+   if(d.look)look=d.look;else rev=Number(d.rev);
+   group('look',look);group('rev',rev);
+   const isRoof=look==='roof';
+   const file=(isRoof?['roof-before.png','legacy-native-impact-wide.png']:['street-before.jpg','legacy-impact-1.jpg'])[rev];
+   const title=(isRoof?'原生版 · 屋顶':'网页版 · 街巷')+(rev?'，改动后':'，改动前');
+   el('#large').href=el('#scene').src=file;el('#scene').alt=title;
+   el('#caption').textContent=title+'。机位和时间相同，点击查看原图。';
+ }else if(d.role!==undefined){
+   group('role',d.role);el('#bio').alt=b.textContent;
+   el('#bioLarge').href=el('#bio').src=['web-bio-room.png','legacy-native-bio-choice.png','legacy-native-bio-active.png'][d.role];
+ }
+});
+</script>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛绒反击 · 角色对照室</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf7f1;color:#35222a;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main,nav{width:min(1300px,92vw);margin:auto}
+nav,.line,.strip,.links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #d6cac3;gap:24px}
+a{text-decoration:none;color:inherit}
+nav a:hover,footer a:hover{text-decoration:underline}nav strong{font-size:19px;letter-spacing:.09em;margin-right:auto}
+b,button{font:inherit;font-weight:600}
+button,.action,.links a{border:1px solid #e0d5cf;display:inline-block;background:transparent;color:inherit;border-radius:8px;cursor:pointer;padding:9px 16px}
+button:hover,.links a:hover{background:#f1e7dd}
+button[aria-pressed=true],.action{background:#412934;color:#fff6e8;border-color:#412934}
+.action:hover,button[aria-pressed=true]:hover{background:#67384b}
+em{font-style:normal;color:#925556}h1,h2{letter-spacing:.02em;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,3vw,44px)}h2{font-size:clamp(22px,2vw,32px)}
+p{color:#705e5a;margin:10px 0}header{padding:30px 0 18px}
+.strip{gap:8px;overflow:auto;flex-wrap:nowrap;padding-bottom:10px}
+.strip button{flex-shrink:0}.line{justify-content:space-between}
+.compare,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0;min-width:0;position:relative;border-radius:14px;overflow:hidden;background:#392b30}
+img{width:100%;display:block}figure>a{display:block}
+figcaption{position:absolute;bottom:13px;left:13px;padding:5px 10px;font-size:13px;border-radius:6px;background:#291820d9;color:white;pointer-events:none}
+.compare img{height:auto;object-fit:contain;background:#3c2a31}.compare:not(.tall) figure a,.compare:not(.tall) img{height:100%}
+.compare figcaption{top:13px;bottom:auto}
+.compare.tall{max-width:860px;margin:auto}.compare.tall img{height:min(61vh,620px)}
+.info{padding:20px 0;align-items:flex-start}.info p{max-width:720px}
+.links{gap:6px}.links a{font-size:14px}
+section{padding:35px 0 12px;border-top:1px solid #d6cac3;margin:18px 0}
+.grid{margin:18px 0}.grid img{height:100%;object-fit:cover}.grid a{height:100%}
+footer{padding:35px 0 55px;color:#6e5956}footer a{color:#863c55}
+@media(max-width:870px){nav{gap:12px;font-size:13px}nav strong{font-size:16px}nav .action{padding:6px 10px}
+nav a:nth-of-type(2){display:none}.compare.tall img{height:59vw}
+figcaption,.compare figcaption{top:auto;bottom:5px;left:5px;font-size:11px;padding:3px 6px}
+.compare{gap:6px}figure{border-radius:8px}.strip button{padding:7px 12px;font-size:14px}.grid{grid-template-columns:1fr;gap:12px}header{padding:20px 0 12px}h1{font-size:26px}p{font-size:14px}.info{gap:4px}.info p{margin-bottom:6px}}
+@media(max-width:580px){.compare:not(.tall){grid-template-columns:1fr}.compare:not(.tall) img{height:auto;max-height:59vw}nav a:first-of-type{display:none}}
+</style>
+<nav><strong>毛绒反击</strong><a href="#match">实机画面</a><a href="portrait-cast.zip" download>下载 12 个 GLB</a><a class="action" href="turntable.html">打开 3D 转台 ↗</a></nav>
+<main>
+<header><h1>从立绘到游戏模型</h1><p>6 张选定立绘　/　12 套造型　/　Echo 原生渲染</p></header>
+<div class="strip" id="tabs" aria-label="选择角色组"></div>
+<div class="compare" id="pairs">
+  <figure><a id="art" href="../character-art/fox-exchange.png"><img alt="选定的立绘" src="../character-art/fox-exchange.png"></a><figcaption>立绘</figcaption></figure>
+  <figure><a id="model" href="fox-pair.png"><img alt="原生 3D 棚拍" src="fox-pair.png"></a><figcaption>3D 棚拍 · Echo</figcaption></figure>
+</div>
+<div class="line info"><div><h2 id="name"></h2><p id="note"></p></div><div class="links" id="links"></div></div>
+<section>
+<h2>近景与背面</h2>
+<p>正面纹理保留了立绘的眼神和嘴型。头部可以转动，眼口暂时没有独立动画。侧背面根据正面补建，发束和衣装细节比正面简化。点击任一图片查看原尺寸。</p>
+<div class="grid" id="close"></div></section>
+<section id="match">
+<h2>原生对局</h2>
+<p>固定输入回放，保留游戏摄像机、场景光照和界面。场景仍是项目原有地图。</p>
+<div class="grid" id="native"></div></section>
+<section><h2>网页大厅与双人对局</h2>
+<p>大厅可以切换七套人类造型。感染后会按当前身份更换角色与双臂。下方手部特写来自同机位回放。</p>
+<div class="grid" id="web"></div></section>
+<div class="links"><a href="turntable.html">打开离线转台</a><a download href="portrait-cast.zip">下载全部 GLB</a><a download href="../../releases/plush-strike-online.zip">下载网页联机包</a></div>
+<footer><a href="../character-art/index.html">查看选稿记录</a>　·　<a href="../character-art/maps.md">地图资料索引</a>　·　<a href="#tabs">回到顶部 ↑</a></footer>
+</main>
+<script>
+const groups=[
+ ['灵狐者','fox-exchange','fox-pair','灵狐者 · 两套阵营服','深蓝短外套配银发夹，金色百褶裙配帽徽。两套保留互相看向对方的眼神。',[['fox_gr','保卫者'],['fox_bl','潜伏者']]],
+ ['云悠悠','yun-wave','yun','云悠悠','保留紫色波浪发、眼下痣和偏斜裙摆。右臂从挥手姿势放回身侧，便于在对局中摆动。',[['yun','云悠悠']]],
+ ['夜玫瑰与零','rose-zero','rose-pair','夜玫瑰与零','夜玫瑰保留侧帽、卷发和白色滚边。零保留高发髻和眨眼笑，抬起的手放回身侧。',[['rose','夜玫瑰'],['zero','零']]],
+ ['斯沃特与奥摩','swat-omoh','swat-pair','斯沃特与奥摩','保留深色护目镜、眉形和迷彩布料。两套的头盔、胸前背心与腿部轮廓分别建模。',[['swat','斯沃特'],['omoh','奥摩']]],
+ ['生化三人组','bio-trio','infection','生化三人组','绿巨人、红色生化幽灵、疯狂宝贝。手套与袖口直接复用于第一人称。',[['titan','绿巨人'],['red','生化幽灵'],['nurse','疯狂宝贝']]],
+ ['生化双人组','bio-first','pair','生化双人组','绿巨人张开手掌，疯狂宝贝留出一只蓝眼。两套与三人组中的对应造型分开保存。',[['titan_b','绿巨人 · 笑脸'],['nurse_b','疯狂宝贝 · 卷发']]]
+];
+const $=s=>document.getElementById(s);
+function select(i){
+ const [label,art,model,name,note,links]=groups[i];
+ $('pairs').classList.toggle('tall',model==='yun');
+ for(const [id,url] of [['art','../character-art/'+art+'.png'],['model',model+'.png']]){
+  const a=$(id);a.href=url;a.firstElementChild.src=url;
+ }
+ $('name').textContent=name;$('note').textContent=note;
+ $('links').replaceChildren(...links.map(([id,title])=>{
+  const a=document.createElement('a');a.href='turntable.html?id='+id;a.textContent=title+' ↗';return a;
+ }));
+ Array.from($('tabs').children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+}
+groups.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>select(i);$('tabs').append(b)});
+select(0);
+function gallery(id,items){
+ for(const [file,label] of items){
+  const f=document.createElement('figure'),a=document.createElement('a'),m=new Image(),l=document.createElement('figcaption');
+  m.loading='lazy';m.alt=l.textContent=label;a.href=m.src=file+'.png';a.append(m);f.append(a,l);$(id).append(f);
+ }
+}
+gallery('close',[['fox-close','灵狐者'],['yun-close','云悠悠'],['rose-close','夜玫瑰与零'],['profile','侧面与背面'],['fox-yun','三人合照'],['squad','四人合照']]);
+gallery('native',[['echo-first','日轮古庭 · 第一人称'],['echo-rooftops','雾铃街 · 屋顶'],['echo-street','雾铃街 · 第三人称'],['echo-manor','月岭庄园 · 第三人称'],['echo-mother','母体视角'],['echo-ghoul','普通感染者视角']]);
+gallery('web',[['web-lobby','大厅 · 云悠悠'],['web-fox','大厅 · 灵狐者'],['web-invite','加入房间 · 灵狐者'],['web-room','房间 · 斯沃特'],['web-third','双人对局 · 第三人称'],['web-outbreak','对局 · 生化阶段'],['web-hands-titan','绿巨人 · 手部回放'],['web-hands-titan_b','绿巨人 · 笑脸变体'],['web-hands-red-reach','生化幽灵 · 手部回放'],['web-hands-nurse_b-reach','疯狂宝贝 · 手部回放'],['web-hands-nurse','疯狂宝贝 · 白色袖口'],['echo-motion','原生回放 · 母体手部']]);
+</script>
+</html>

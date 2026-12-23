@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毛绒反击 · 寂静村尺度对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1321;color:#ebf2ff;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1350px,94%);margin:32px auto}header,form,h2,div.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,h2,div.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{letter-spacing:.02em;font-size:clamp(23px,3vw,33px)}h2{font-size:20px}small,p,footer{color:#a9b9d0}
+select{padding:8px;color:#edf9ff;border:1px solid #415170;background:#192338;border-radius:6px;font:inherit}label{cursor:pointer}
+b,strong,a{color:#7ce4d0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;margin:18px 0}
+article{border:1px solid #2d3c55;background:#141f32;border-radius:14px;padding:16px}article:nth-child(2){border-color:#4d988c}
+svg{display:block;width:100%;background:#101a29;border-radius:7px;margin:14px 0}
+div.row{padding:5px 0;border-top:1px solid #273751;color:#becce1}span{color:#edf4ff}aside{padding:15px 0;color:#ffdfb6}
+footer{font-size:14px}footer p{margin:8px 0}
+@media(max-width:850px){section{grid-template-columns:1fr;gap:16px}article{padding:14px}svg{max-height:420px}}
+</style>
+<main>
+<header><div><small>毛绒反击　 /　 关卡测试</small><h1>寂静村 · 街区尺度对照</h1></div>
+<form><label>出生点 <select id="start"></select></label><label>守点 <select id="hold"></select></label><label><input type="checkbox" id="scale" checked> 同一比例尺</label></form></header>
+<p>俯视图由碰撞体绘制。白点代表出生点，金色菱形代表守点，青线为所选步行路线。两版扩建方案仅供测试。</p>
+<section id="plans"></section>
+<aside id="note"></aside>
+<footer>
+<p>每版测试 12 个出生点通往 6 个守点的 72 条路线。普通角色每秒移动 5 米，沿导航节点逐步行走，计入跌落等待，未主动起跳。可走投影按半米网格从首个出生点遍历，重叠楼层只计一次。</p>
+<p>每版使用种子 <span id="seeds"></span>，12 席均由游戏内机器人控制，每个种子运行 9 回合。准备期结束前一帧，角色落地、静止并距分配站位小于 0.2 米算作到位。近身时间按准备期内水平距离小于 0.9 米、高差小于 0.6 米的角色对累加，每 0.1 秒采样。靠近不一定表示堵塞。</p>
+<p>首次接触按爆发至首次命中或同化计时。追逐停滞统计生化角色在 1 米内持续 3 秒的次数，包括等待和受阻。自动对局仅供筛查，不能代表真人胜率。<a href="TODO.md">返回待办</a></p>
+</footer></main>
+<script src="layout-data.js"></script>
+<script>
+const by=id=>document.getElementById(id),start=by('start'),hold=by('hold');
+for(let i=0;i<12;i++) start.add(new Option(String(i+1),i));
+['中央屋顶','西侧商店','南台','东廊','北桥','南梯'].forEach((s,i)=>hold.add(new Option(s,i)));
+hold.value='3';
+by('seeds').textContent=plans[0].seeds.join('、');
+const colors={wall:'#222e42',deck:'#3f737d',tower:'#937655',box:'#886350',shop:'#955c78',house:'#637d9c',step:'#95b2c9',rail:'#172439'};
+const row=(name,v)=>'<div class="row">'+name+'<span>'+v+'</span></div>';
+function render(){
+ by('plans').innerHTML=plans.map((p,i)=>{
+  const w=p.width,r=w/2,v=(by('scale').checked?54:w)+2,k=v/56;
+  const [time,path]=p.tracks[Number(start.value)*6+Number(hold.value)];
+  const blocks=p.blocks.map(([s,x,y,a,b])=>'<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+b+'" fill="'+(colors[s]||'#566784')+'" stroke="#101929" stroke-width=".065"/>').join('');
+  const markers=p.spawns.map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(j==start.value?.63:.3)*k+'" fill="'+(j==start.value?'#73f8d9':'white')+'"><title>出生点 '+(j+1)+'</title></circle>').join('')+
+   p.holds.map(([x,y],j)=>'<path transform="translate('+x+' '+y+') scale('+(j==hold.value?1.05:.65)*k+')" fill="#ffcf75" stroke="#443322" stroke-width=".14" d="M0 -1L1 0L0 1L-1 0Z"><title>'+hold.options[j].text+'</title></path>').join('');
+  const line='<polyline fill="none" stroke="#73f8d9" stroke-linejoin="round" stroke-width="'+.35*k+'" points="'+path.join(' ')+'"/>';
+  return '<article><h2>'+['现版','扩建 1.25 倍','扩建 1.5 倍'][i]+'<small>'+w+' × '+w+' 米</small></h2>'+
+   '<svg viewBox="'+[-v/2,-v/2,v,v].join(' ')+'"><rect x="'+(-r)+'" y="'+(-r)+'" width="'+w+'" height="'+w+'" fill="#353f54"/>'+blocks+line+markers+'</svg>'+
+   row('所选路线','<b>'+time.toFixed(2)+' 秒</b>')+row('可走投影',p.area.projected+' m²')+row('72 路中位 / 最长',p.routes.median+' / '+p.routes.max+' 秒')+
+   row('20 秒按时到位',p.settled+' / '+p.games*12)+row('近身时间均值',p.meanNearbyPairSec+' 对·秒')+row('首次接触中位',p.firstContact+' 秒')+
+   row('交战时长中位',p.duration+' 秒')+row('追逐停滞',p.stalls+' 次')+row('人类获胜',p.wins+' / '+p.games+' 回合')+'</article>';
+ }).join('');
+}
+document.querySelector('form').onchange=render;render();
+by('note').textContent='建议优先试玩 45 米版本。保留原台阶与跳距，重点检查东廊入口与守点前的汇流。54 米版本在准备期内有 '+(plans[2].games*12-plans[2].settled)+' 次未到位。';
+</script></html>

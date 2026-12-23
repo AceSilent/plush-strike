@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 表情与眼神</title>
+<style>
+  :root{color-scheme:dark;--gold:#ffe0b3;--ink:#19191d;--dim:#c6c4ca;--stroke:#444248}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ink);color:#fffaf1;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  main{width:min(95vw,1920px,max(900px,calc((100vh - 184px)*16/9)));margin:auto;padding:17px 0}
+  header,.mark,nav,.row,button,footer,.files,a{display:flex;align-items:center}
+  header,.row,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mark{gap:12px}
+  .mark svg{color:var(--gold)}
+  h1{font-size:20px;letter-spacing:.04em;font-weight:600;line-height:1.3;margin:0}
+  small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+  nav{gap:4px}
+  button,a{color:var(--dim);text-decoration:none;gap:8px;justify-content:center;white-space:nowrap;cursor:pointer}
+  button{min-height:36px;border-radius:6px;background:transparent;border:1px solid transparent;padding:0 11px;font:inherit}
+  button:hover{background:#302e35;color:white}
+  button:focus-visible,a:focus-visible,figure:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+  button[aria-pressed=true]{background:var(--gold);color:#302315;font-weight:600}
+  #lenses{border:1px solid var(--stroke);padding:3px;border-radius:9px}
+  #lenses button{min-height:32px;padding-inline:16px}
+  figure{margin:14px 0;border-radius:8px;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#232625;--cut:50%}
+  figure img,figure video,#slider{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;margin:0}
+  #left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #slider{z-index:1;appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+  #slider::-moz-range-thumb{width:1px;height:1px;border:0}
+  #line{position:absolute;inset-block:0;left:var(--cut);border-left:2px solid white;transform:translateX(-50%);filter:drop-shadow(0 1px 4px #15252188)}
+  #line svg{position:absolute;left:-1px;top:81%;transform:translate(-50%,-50%);background:white;border-radius:50%;color:#222a26}
+  .tag{position:absolute;top:14px;color:white;font-size:13px;background:#141715dc;padding:5px 11px;border-radius:4px}
+  #a{left:14px}#b{right:14px}
+  #expressions button{padding:5px 11px 5px 6px}
+  .keys{display:flex;align-items:center;gap:5px}
+  kbd{color:#eee8e2;background:#27272b;border:1px solid var(--stroke);border-radius:4px;padding:1px 5px;font:12px/1.3 ui-monospace,monospace}
+  kbd:not(:first-child){margin-left:6px}
+  #expressions img{width:54px;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+  #choices button{border-color:var(--stroke);font-size:13px}
+  #choices button[aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#322d24}
+  .group-label{color:var(--dim);font-size:13px;margin-right:8px}
+  footer{margin-top:12px;font-size:13px;color:var(--dim)}
+  .files{gap:20px}
+  a{color:var(--gold);gap:5px}
+  a:hover{color:white}
+  a:after{content:"↗";font-size:16px}
+  @media(max-width:1080px),(max-height:770px){
+    #expressions img{display:none}
+    #expressions button{padding:0 10px}
+    #choices button{padding:0 9px}
+  }
+  @media(max-width:890px){
+    #expressions,#choices{width:100%}
+    .keys{display:none}
+    .row{gap:8px}
+    .row button{flex:1;padding:0}
+    .tag{top:8px;font-size:11px;padding:3px 6px}
+    #a{left:8px}#b{right:8px}
+    #line svg{width:29px;height:29px}
+  }
+  @media(max-width:670px){
+    main{padding:12px 0}
+    h1{font-size:18px}
+    body,#choices button{font-size:12px}
+    #lenses{width:100%}
+    .group-label{display:none}
+    #lenses button{flex:1;min-height:36px;padding-inline:3px}
+    #choices button{padding:0 2px}
+    button{min-height:42px}
+    #expressions button{padding-inline:4px}
+    footer{gap:6px;font-size:12px}
+    figure{margin:10px 0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">
+      <svg width="38" height="40" viewBox="0 0 40 40" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 12V4h8m18 0h8v8m0 16v8h-8m-18 0H3v-8"/>
+        <path d="M11 23q9 12 18 0M10 16q3-6 6 0m8 0q3-6 6 0"/>
+      </svg>
+      <div><h1>云悠悠 · 表情与眼神</h1><small>UE 5.9　实机画面</small></div>
+    </div>
+    <nav id="lenses" aria-label="播放视频或查看各机位截图">
+      <button value="reel" aria-pressed="true" aria-keyshortcuts="V">动态视频</button>
+      <button value="close" aria-pressed="false" aria-keyshortcuts="1">近景</button>
+      <button value="full" aria-pressed="false" aria-keyshortcuts="2">全身</button>
+      <button value="wide" aria-pressed="false" aria-keyshortcuts="3">游戏视距</button>
+    </nav>
+  </header>
+  <figure id="frame">
+    <video id="reel" src="reel.mp4" poster="new-close.png" width="1920" height="1080" muted autoplay playsinline loop controls aria-label="云悠悠表情实机视频">
+      <a href="reel.mp4">打开实机视频</a>
+    </video>
+    <img id="right" alt="" hidden draggable="false">
+    <div id="compare" hidden>
+      <img id="left" alt="" draggable="false">
+      <span class="tag" id="a">上版</span><span class="tag" id="b">新版</span>
+      <div id="line" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/>
+        </svg>
+      </div>
+      <input id="slider" type="range" min="0" max="100" value="50" aria-label="拖动分界线对比两张截图">
+    </div>
+  </figure>
+  <div class="row">
+    <nav id="expressions" aria-label="表情定格">
+      <span class="group-label">表情定格</span>
+      <button value="glance" aria-pressed="false"><img src="glance.png" alt="">移开视线</button>
+      <button value="blink" aria-pressed="false"><img src="blink.png" alt="">闭眼</button>
+      <button value="smile" aria-pressed="false"><img src="smile.png" alt="">笑起来</button>
+    </nav>
+    <nav id="choices" aria-label="同机位截图">
+      <span class="group-label">同机位截图</span>
+      <button value="new" aria-pressed="false" aria-keyshortcuts="B">新版</button>
+      <button value="old" aria-pressed="false" aria-keyshortcuts="A">上版</button>
+      <button value="pair" aria-pressed="false" aria-keyshortcuts="D">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 1v18M7 4H2v12h5m6 0h5V4h-5"/>
+        </svg>
+        拖动对照
+      </button>
+    </nav>
+  </div>
+  <footer>
+    <span id="note" aria-live="polite">实机视频 · 1920 × 1080</span>
+    <div class="keys" aria-label="快捷键">
+      <kbd>V</kbd>视频 <kbd>1–3</kbd>机位 <kbd>A</kbd>上版 <kbd>B</kbd>新版 <kbd>D</kbd>对照
+    </div>
+    <div class="files">
+      <a id="originalA" target="_blank" rel="noopener" hidden></a>
+      <a id="originalB" target="_blank" rel="noopener" hidden></a>
+      <a id="originalVideo" target="_blank" rel="noopener" href="reel.mp4">打开原视频</a>
+    </div>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const buttons = id => $(id).querySelectorAll('button');
+  const labels = {glance:'移开视线', blink:'闭眼', smile:'笑起来', new:'新版', old:'上版', pair:'前后对照'};
+  const lenses = {close:'近景', full:'全身', wide:'游戏视距'};
+  let lens = 'close', mode = 'reel';
+  const isStill = id => ['new','old','pair'].includes(id);
+
+  function updateCut() {
+    const cut = Number($('slider').value);
+    $('frame').style.setProperty('--cut', cut + '%');
+    $('slider').setAttribute('aria-valuetext', '上版 '+cut+'%，新版 '+(100-cut)+'%');
+    $('a').hidden = cut < 19;
+    $('b').hidden = cut > 81;
+  }
+
+  function display(image, link, id) {
+    const path = isStill(id) ? (id === 'old' ? '../loft/' : '') + 'new-' + lens + '.png' : id + '.png';
+    $(image).src = $(link).href = path;
+    $(image).alt = labels[id] + (isStill(id) ? ' · ' + lenses[lens] : '');
+    $(link).textContent = labels[id] + '原图';
+  }
+
+  function render() {
+    const video = mode === 'reel', compare = mode === 'pair';
+    $('reel').hidden = !video;
+    $('right').hidden = $('originalB').hidden = video;
+    $('compare').hidden = $('originalA').hidden = !compare;
+    if (video) {
+      $('reel').play().catch(() => {}); // Native controls remain available if autoplay is blocked.
+      $('note').textContent = '实机视频 · 1920 × 1080';
+    } else {
+      $('reel').pause();
+      display('right','originalB',compare ? 'new' : mode);
+      if (compare) {
+        display('left','originalA','old');
+        updateCut();
+      }
+      $('note').textContent = labels[mode] + (isStill(mode) ? ' · ' + lenses[lens] : '')
+        + (compare ? '　拖动或按 ← →' : '');
+    }
+    for (const b of buttons('lenses')) b.setAttribute('aria-pressed', b.value === (isStill(mode) ? lens : mode));
+    for (const id of ['expressions','choices']) {
+      for (const b of buttons(id)) b.setAttribute('aria-pressed', b.value === mode);
+    }
+  }
+
+  function select(id) {
+    if (Object.hasOwn(lenses,id)) {
+      lens = id;
+      if (!isStill(mode)) mode = 'new';
+    } else {
+      if (id === 'pair' && (mode !== 'pair' || ['0','100'].includes($('slider').value))) $('slider').value = 50;
+      mode = id;
+    }
+    render();
+    if (mode === 'pair') $('slider').focus({preventScroll:true});
+  }
+
+  for (const id of ['lenses','choices','expressions']) {
+    for (const b of buttons(id)) b.onclick = () => select(b.value);
+  }
+  $('slider').oninput = updateCut;
+
+  document.addEventListener('keydown',event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    const key = event.key.toLowerCase();
+    if (mode === 'pair' && (key === 'arrowleft' || key === 'arrowright')) {
+      if (event.target === $('slider')) return;
+      const next = Number($('slider').value) + (key === 'arrowleft' ? -1 : 1);
+      $('slider').value = Math.max(0, Math.min(100, next));
+      updateCut();
+      event.preventDefault();
+      return;
+    }
+    if (event.repeat) return;
+    const keys = {1:'close', 2:'full', 3:'wide', a:'old', b:'new', v:'reel', d:mode === 'pair' ? 'new' : 'pair'};
+    if (key === 'escape' && mode === 'pair') select('new');
+    else if (Object.hasOwn(keys,key)) select(keys[key]);
+    else return;
+    event.preventDefault();
+  });
+  render();
+</script>
+</body>
+</html>

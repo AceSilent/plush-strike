@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寂静村 · 装备实机对照 | 毛绒反击</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f5f4ef;--ash:#aab7cb;--rule:#303c51;--amber:#ffca84;--mint:#8be2d2}
+body{margin:0;color:var(--paper);background:linear-gradient(155deg,#162233,#0d1421 42%,#101727) fixed;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:0 4% 56px}
+h1,h2,h3,figure,p{margin:0}
+header,.row,nav,.bar,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+header{padding:19px 0;border-bottom:1px solid var(--rule)}
+header strong{color:var(--amber);font-size:18px;letter-spacing:.13em}
+nav{gap:20px;font-size:14px}
+a{color:var(--mint);text-underline-offset:4px}
+nav a,footer a{color:#dae4f5;text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:clamp(27px,3.6vw,42px);letter-spacing:.01em;line-height:1.3}
+h2{font-size:24px;line-height:1.4;margin:0 0 14px}
+h3{font-size:17px}
+i{font:600 14px ui-monospace,monospace;color:var(--amber);margin-right:12px}
+small,p,figcaption,footer{color:var(--ash);font-size:14px}
+figcaption{margin-top:10px}
+p{margin:9px 0 16px}
+section{padding:26px 0 30px;border-bottom:1px solid var(--rule)}
+footer{margin-top:22px}
+button{font:inherit;border-radius:8px;color:#d9e4f6;background:#1b273c;border:1px solid #3e4c65;padding:6px 14px;cursor:pointer}
+button:hover{background:#263755}
+button[aria-pressed=true]{background:#193c41;color:var(--mint);border-color:#61bdb2}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.bar{gap:7px}
+.hero{margin-bottom:20px}
+.screen,.duo{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(245px,1fr);gap:26px}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+video,img{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#080e18;object-fit:contain}
+audio{display:block;width:100%;height:40px;margin:13px 0}
+aside{display:flex;flex-direction:column;gap:12px}
+#chapters{display:grid;gap:8px}
+#chapters button{display:flex;align-items:center;text-align:left;padding:8px 13px}
+#chapters span{color:var(--amber);font:14px ui-monospace,monospace;margin-right:14px}
+#chapters button:after{content:'▶';margin-left:auto;font-size:11px}
+aside .bar{margin-top:auto}
+aside .bar button{flex:1}
+.tabs{margin-bottom:12px}
+.tabs button{font-size:14px;padding:5px 11px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles button{font-size:14px;padding:7px}
+.tiles button:last-child{grid-column:1/-1}
+#map{margin-top:14px}
+.em{color:var(--amber)}
+@media(max-width:890px){.screen,.duo{grid-template-columns:1fr;gap:20px}.hero{gap:16px}nav{gap:12px}#chapters{grid-template-columns:repeat(2,minmax(0,1fr))}#chapters button{padding:7px;font-size:14px}#chapters span{margin-right:7px;font-size:12px}}
+@media(max-width:460px){button{padding:6px 10px;font-size:14px}.tiles{grid-template-columns:1fr 1fr}#chapters button:after{display:none}#chapters button{font-size:13px}nav{font-size:13px}}
+</style>
+<main>
+<header><strong>毛绒反击　/　寂静村</strong><nav><a href="../yun-revision/index.html">云悠悠 · 动态表情</a><a href="#native">手与枪</a><a href="#sound">声音对照</a><a href="#map">街巷尺度</a><a href="legacy-index.html">旧版回放 ↗</a></nav></header>
+<section>
+<div class="row hero"><h1>收枪、换弹与出枪</h1><div class="bar">
+<button data-film="handling" aria-pressed="true">持枪侧拍</button><button data-film="loadout">第一人称</button><button data-film="impact">命中反馈</button>
+</div></div>
+<div class="screen">
+<figure><video controls playsinline preload="metadata" poster="handling-113.jpg" src="handling.mp4"></video>
+<figcaption><a id="filmLink" href="handling.mp4">打开原片</a>　网页端 3D 画面，1280 × 720，60 帧/秒。按固定步长回放，未叠加界面，声音按同局事件离线混音。</figcaption></figure>
+<aside><div class="row"><h3>跳到动作</h3><small id="duration"></small></div><div id="chapters"></div><small id="note"></small>
+<div class="bar"><button data-rate="1" aria-pressed="true">原速</button><button data-rate=".5">½ 倍</button><button data-rate=".25">¼ 倍</button></div></aside>
+</div></section>
+<section id="native">
+<div class="row"><h2><i>01</i>原生画面里的双手</h2><div class="bar tabs"><a href="hands.html">放大对比新旧手掌 ↗</a>　<a href="gear-mesh.png">六把枪的模型图 ↗</a></div></div>
+<div class="duo">
+<div><div class="bar tabs"><button data-hand="carry">步枪</button><button data-hand="lower">收枪途中</button><button data-hand="side" aria-pressed="true">狙击步枪</button><button data-hand="reported">反馈原图</button></div>
+<figure><a href="gear-side.png" id="hand"><img src="gear-side.png" alt="原生版持枪侧拍"></a><figcaption id="handNote">固定侧机位，右手握把，左手托护木。三张图均为第 318 步，使用不同的切枪输入。</figcaption></figure></div>
+<div><div class="bar tabs"><button data-eye="street">第一人称</button><button data-eye="reload" aria-pressed="true">换弹途中</button><button data-eye="first">狙击步枪</button><button data-eye="play">第三人称</button></div>
+<figure><a href="gear-reload.png" id="eye"><img src="gear-reload.png" alt="原生第一人称换弹"></a><figcaption>常规游戏机位，保留准星和弹量。换弹时左手随弹匣下移，右手保持在握把上。点图查看原始分辨率。</figcaption></figure></div>
+</div></section>
+<section class="duo" id="sound">
+<div><h2><i>02</i>同一局，切换新旧音轨</h2>
+<div class="bar"><button data-mix="0">旧版合成声</button><button data-mix="1" aria-pressed="true">新版录音</button><button id="fire">跳到第一枪</button></div>
+<audio id="mix" controls preload="metadata" src="match-audio.wav"></audio>
+<small>切换时保留进度。两段都从第一人称回放的开场开始，不含引擎片头。桌面启动脚本已跳过片头。<a href="audio-sources.md">采样来源</a></small></div>
+<div><h2>分枪试听</h2><div class="tiles" id="samples"></div><audio id="voice" controls preload="metadata" src="six-voices.wav"></audio>
+<small>每种武器 2 秒，依次听切换、射击和装填。最后一段对照命中强弱和声音方位。</small></div>
+</section>
+<section id="map">
+<div class="row"><h2><i>03</i>寂静村的街巷与屋顶</h2><div class="bar tabs"><button data-view="overview" aria-pressed="true">俯视</button><button data-view="lane">东街</button><button data-view="west">西巷</button></div></div>
+<div class="screen"><figure><a href="village54-overview.jpg" id="view"><img src="village54-overview.jpg" alt="寂静村 54 米版俯视"></a><figcaption>扩图时的房间截图，早于本轮手套调整。俯视使用勘景相机，街面使用固定机位。</figcaption></figure>
+<div><h3 class="em">36 米 → 54 米</h3><p>扩大两侧街区之间的距离，保留楼梯踏面、起跳速度和断口间距。新局使用 54 米地图，旧存档沿用原地图。</p>
+<h3>可走范围约为原来的 2.29 倍</h3><p>同一套 0.5 米网格上，连通区域的水平投影从 683.5 增至 1562.75 平方米。63 局机器人测试中，756 次开场都在 20 秒内到位。</p>
+<a href="village54.md">查看路线测试及尺寸依据 ↗</a></div></div></section>
+<footer><span>寂静村　/　54 米实战版</span><nav><a href="gear.md">复现方法</a><a href="TODO.md">品质待办</a><a href="native-impact.png">原生命中近景</a><a href="native-bio-active.png">生化外观</a></nav></footer>
+</main>
+<script>
+const el=s=>document.querySelector(s),video=el('video'),voice=el('#voice'),mix=el('#mix');
+const select=(key,value)=>document.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(value))));
+const films={
+ handling:['5.5 秒','handling-113.jpg','固定侧机位。用 ¼ 倍速看双手随枪下沉，再抬起接住新枪。',[[0,'起手射击'],[.69,'步枪换弹'],[1.18,'切狙击步枪'],[2.01,'取出弹匣'],[2.94,'切手枪'],[4.05,'切冲锋枪']]],
+ loadout:['23 秒','loadout-76.jpg','从出生位置沿街上屋顶，六种装备均有开火。',[[0,'开场与脚步'],[2.85,'冲锋枪连射'],[5,'装填'],[6.78,'手枪与狙击'],[10.98,'三连发与步枪'],[15.99,'切霰弹枪'],[20.35,'近距离命中']]],
+ impact:['10 秒','impact-3.jpg','三段对局取自同一个房间存档，调整起始站位后按游戏输入回放。',[[0,'店前平台'],[4,'第三人称追击'],[7,'钟楼前街'],[7.43,'观察退步与棉絮']]]
+};
+let rate=1,stop=Infinity;
+const start=m=>{for(const other of [mix,voice,video])if(other!==m)other.pause();m.play().catch(e=>{if(e.name!=='AbortError')console.warn(e)})};
+for(const m of [video,voice,mix])m.addEventListener('play',()=>{for(const o of [video,voice,mix])if(o!==m)o.pause()});
+function film(name){
+ const [length,poster,note,chapters]=films[name];
+ video.pause();video.poster=poster;video.src=el('#filmLink').href=name+'.mp4';
+ video.defaultPlaybackRate=video.playbackRate=rate;select('film',name);
+ el('#duration').textContent=length;el('#note').textContent=note;
+ el('#chapters').innerHTML=chapters.map(([t,label])=>'<button data-time="'+t+'"><span>'+t.toFixed(2).padStart(5,'0')+' s</span>'+label+'</button>').join('');
+}
+film('handling');
+el('#samples').innerHTML=['突击步枪','冲锋枪','霰弹枪','狙击步枪','三连发步枪','手枪','命中轻重 · 左右声源 · 隔墙'].map((n,i)=>'<button data-sample="'+i+'">'+n+'</button>').join('');
+voice.addEventListener('timeupdate',()=>{if(voice.currentTime>=stop){voice.pause();stop=Infinity;select('sample',-1)}});
+const note=el('#handNote').textContent;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.film)film(d.film);
+ if(d.time){video.currentTime=Number(d.time);start(video)}
+ if(d.rate){select('rate',d.rate);video.defaultPlaybackRate=video.playbackRate=rate=Number(d.rate)}
+ if(d.mix){
+    const t=mix.currentTime;
+    mix.pause();mix.src=d.mix==='1'?'match-audio.wav':'match-audio-before.wav';
+    mix.currentTime=t>22.97?0:t;select('mix',d.mix);start(mix);
+ }
+ if(b.id==='fire'){mix.currentTime=4;start(mix)}
+ if(d.sample){const i=Number(d.sample);select('sample',i);voice.currentTime=i*2;stop=i===6?Infinity:(i+1)*2;start(voice)}
+ for(const key of ['hand','eye','view']){
+   if(!d[key])continue;
+   const old=d[key]==='reported',file=old?'reported-grip.png':key==='view'?'village54-'+d[key]+'.jpg':'gear-'+d[key]+'.png';
+   const box=el('#'+key),img=box.querySelector('img');
+   select(key,d[key]);img.src=box.href=file;img.alt=b.textContent;
+   if(key==='hand')el('#handNote').textContent=old?'玩家反馈的原图，角色和视角与本次侧拍不同。点图查看原始尺寸。':note;
+ }
+});
+</script>
+</html>

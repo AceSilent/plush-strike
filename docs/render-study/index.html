@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛绒反击 · UE 5.9 光照对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101619;color:#f1ece3;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(96vw,152vh,1560px);margin:3.5vh auto}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(21px,2.1vw,33px);font-weight:600;letter-spacing:.03em;margin:4px 0 0}small{font:600 11px monospace;letter-spacing:.2em;color:#70d9bf}
+nav{gap:5px}button,select{font:inherit;font-size:14px;background:#202d30;color:#dee8e7;border:1px solid transparent;border-radius:5px;padding:8px 15px;cursor:pointer}button:hover,select:hover{border-color:#7dd7c3}button[aria-pressed=true]{background:#92e4cc;color:#122128;font-weight:600}
+figure{position:relative;margin:20px 0 14px;aspect-ratio:16/9;background:#182325;overflow:hidden;--cut:43%;border-radius:7px}
+img{display:block;width:100%;position:absolute;inset:0;pointer-events:none}#first{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+input{position:absolute;z-index:3;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #92e4cc}i{position:absolute;left:var(--cut);background:#fff;box-shadow:0 0 4px #0007;top:0;bottom:0;width:1px}i:after{content:"◀   ▶";position:absolute;top:50%;white-space:pre;transform:translate(-50%,-50%);font:12px monospace;line-height:40px;text-align:center;width:40px;border-radius:100%;background:#fff;color:#182325}
+b{position:absolute;top:12px;background:#081115cf;font-weight:500;font-size:13px;padding:6px 12px;border-radius:4px;left:12px}#new{left:auto;right:12px}
+footer{color:#b8c9ca;font-size:14px;line-height:1.65}a{color:#9fe7cf;text-decoration:none}footer div{display:flex;gap:18px;align-items:center}
+@media(max-width:700px){nav button{padding:6px 10px}b{font-size:11px;top:6px}figure{margin:12px 0}}
+</style>
+<main>
+<header><div><small>PLUSH STRIKE　/　UE 5.9</small><h1>角色光照与材质对照</h1></div><nav aria-label="画面"></nav></header>
+<figure>
+<img id="last" alt="新版实机"><img id="first" alt="旧版实机">
+<i></i><b id="old">旧版</b><b id="new">精修版</b>
+<input aria-label="左右拖动比较实机截图" type="range" min="0" max="100" value="43">
+</figure>
+<footer><select id="mode" aria-label="选择对照阶段">
+<option value="before/after">旧版 → 精修版</option>
+<option value="before/lighting">旧版 → 仅改渲染（相同网格）</option>
+<option value="lighting/after">仅改渲染 → 精修版</option>
+</select><span id="note"></span><div><a id="left" target="_blank">左图原片 ↗</a><a id="right" target="_blank">右图原片 ↗</a></div></footer>
+<p style="color:#9eb1b3;font-size:13px;line-height:1.7">三组均为 UE 实机截图。精修版进一步调整了棚灯、发色、眼片和镜片。对局中的装备动作可能有帧间差异。　<a href="after/uniform.png">单人近景 ↗</a>　<a href="after/bramble.png">重型变异体 ↗</a></p>
+</main>
+<script>
+const get=id=>document.getElementById(id), range=document.querySelector('input'), stage=document.querySelector('figure');
+range.oninput=()=>stage.style.setProperty('--cut',range.value+'%');
+const views={portrait:['服装近景','对照帽檐的投影、脸部短绒和护目镜上的反射。'],front:['正面全身','观察两套衣服的金属包边、靴面和深色区域。'],duo:['双人同框','对照肩刺轮廓、胸前光源和手臂短绒。'],encounter:['实际对局','正常视距保留 HUD，摄影棚柔光和景深已关闭。']};
+const names={before:'旧版',lighting:'仅改渲染',after:'精修版'};
+let active='portrait';
+const update=()=>{
+  const [l,r]=get('mode').value.split('/');
+  get('old').textContent=get('first').alt=names[l];
+  get('new').textContent=get('last').alt=names[r];
+  get('first').src=get('left').href=l+'/'+active+'.png';
+  get('last').src=get('right').href=r+'/'+active+'.png';
+  get('note').textContent='拖动白线。'+views[active][1];
+};
+get('mode').onchange=update;
+for (const [key,[label]] of Object.entries(views)){
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>{
+    for (const node of document.querySelectorAll('nav button')) node.setAttribute('aria-pressed',String(node===button));
+    active=key;
+    update();
+  };
+  document.querySelector('nav').append(button);
+}
+document.querySelector('button').click();
+</script>
+</html>

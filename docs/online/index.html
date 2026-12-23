@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛绒反击 · 历史实机画面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121420;color:#f9f3e7;font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1440px,95vw,132vh);margin:0 auto;padding:24px 0 30px}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{justify-content:space-between;margin-bottom:16px}
+h1{font-size:23px;letter-spacing:.04em;margin:0}small{color:#9da4bb;font-size:13px}
+h1 i{color:#ffcb74;font-style:normal}nav{margin-bottom:14px}
+button,a{font:inherit;color:#e2dfed;border:1px solid #393e55;background:#24273b;cursor:pointer;border-radius:10px;padding:8px 16px;text-decoration:none}
+a{color:#ffe3a5;margin-left:auto}button:hover,a:hover{border-color:#ffd789}
+button[aria-pressed=true]{background:#ffce73;color:#302438;font-weight:700;border-color:#ffce73}
+section{position:relative;overflow:hidden;border-radius:15px;background:#1c2034;aspect-ratio:16/9;--cut:46%;box-shadow:0 14px 45px #07070d55}
+img,video,input{width:100%;height:100%;position:absolute;inset:0;display:block;object-fit:contain}
+#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#handle{position:absolute;left:var(--cut);height:100%;width:2px;background:#fff6d2;box-shadow:0 0 7px #080919}
+#handle:after{content:'‹　›';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);border-radius:30px;background:#ffcf78;color:#281c17;white-space:nowrap;padding:4px 10px;font:bold 23px/1.2 system-ui}
+input{margin:0;opacity:.001;cursor:ew-resize;touch-action:pan-y}
+#oldTag,#newTag{position:absolute;bottom:3%;padding:5px 13px;border-radius:9px;background:#101321d9;border:1px solid #ffffff33;font-size:14px;pointer-events:none;letter-spacing:.05em}
+#oldTag{left:2.4%}#newTag{right:2.4%;color:#ffdc93}
+[hidden]{display:none!important}footer{margin-top:17px;justify-content:space-between}footer button{font-size:13px;padding:6px 13px}
+#caption{max-width:740px;margin:0;color:#c6cadb}#tools{display:flex;gap:7px}
+#platform button{font-size:14px;font-weight:650;padding:6px 13px}
+#platform button[aria-pressed=false]{background:none;border-color:transparent;color:#b9bed5}
+#platform button[aria-pressed=false]:hover{color:#ffce73}
+#platform{border-bottom:1px solid #2c3145;padding-bottom:10px;margin-bottom:11px}
+#tabs{gap:6px}#tabs button{padding:5px 11px;font-size:14px}
+details{margin-bottom:12px;color:#c6cadb;font-size:14px}summary{cursor:pointer}#extras{margin-top:10px}
+#reels a,#extras a{margin:0;padding:6px 13px;font-size:14px}
+#reels{margin:0 0 14px}#reels a:first-child{background:#fee1a1;color:#271a1f;font-weight:700}
+@media(max-width:700px){main{padding-top:14px}nav{gap:5px}a,button{font-size:13px;padding:6px 9px}a{margin:0}header{gap:4px}small{display:block}#handle:after{font-size:16px}#oldTag,#newTag{font-size:11px}section{border-radius:8px}}
+</style></head>
+<body><main>
+<header><h1>毛绒反击 <i> / </i> 历史实机画面对照</h1><a style="color:#ffd582" href="../character-art/index.html">查看新立绘和脸部对比 ↗</a><small id="size">Echo　·　原生端回放　·　1280 × 720</small></header>
+<nav id="reels" aria-label="静音录像">
+<a href="pursuit/compare.mp4">▶ 绕柱追逐对比　8 秒</a><a href="routes/trim-compare.mp4">▶ 落点与街巷　17 秒</a><a href="three-maps.mp4">▶ 三图实机　35 秒</a><a href="reaction/compare.mp4">▶ 变身反应对比　6 秒</a><a href="last/web.mp4">▶ 最后一人　8 秒</a><a href="routes/web.mp4">▶ 三图连跳　18 秒</a>
+</nav>
+<details><summary>更多实机录像</summary><nav id="extras" aria-label="往期录像与其他路线">
+<a href="reaction/web.mp4">▶ 三人近景　6 秒</a><a href="reaction-hud/web.mp4">▶ 带界面回放　6 秒</a><a href="routes/manor-compare.mp4">▶ 月岭庄园新旧并排　15 秒</a><a href="routes/opening-compare.mp4">▶ 古庭连跳与庄园追逐　11 秒</a><a href="routes/street-compare.mp4">▶ 雾铃街新旧并排　17 秒</a><a href="stars/web.mp4">▶ 同化与拾星进化　8 秒</a><a href="lanes/web.mp4">▶ 雾铃街穿巷　9 秒</a><a href="duet/compare.mp4">▶ 表情新旧并排　8 秒</a><a href="duet/web.mp4">▶ 转身与表情　8 秒</a><a href="prior-duet/web.mp4">▶ 旧版同机位　8 秒</a><a href="parcel/web.mp4">▶ 庄园空投　6 秒</a><a href="motion/web.mp4">▶ 近景动作　6.7 秒</a><a href="action/web.mp4">▶ 变身追逐　6 秒</a><a href="current/web.mp4">▶ 大厅与日夜场景　6.5 秒</a>
+<a href="bridges/web.mp4">▶ 桥下与门廊　6 秒</a>
+</nav></details>
+<nav id="platform" aria-label="画面分组"></nav>
+<nav id="tabs" aria-label="对局画面"></nav>
+<section id="panel">
+<img id="new" src="native/porch.png" alt="新版"><img id="old" src="nap-before/porch.png" alt="此前版本">
+<div id="handle"></div><span id="oldTag">改动前</span><span id="newTag">改动后</span>
+<input type="range" aria-label="拖动画面对比" id="slide" min="0" max="100" value="46">
+</section>
+<footer><p id="caption"></p><div id="tools"><button data-value="100">改动前</button><button data-value="50">左右对比</button><button data-value="0">改动后</button></div></footer>
+<p><small>拖动竖线对比新旧画面。「变身反应」使用相同的三席输入，隐藏界面，可另看带界面的录像。「最后一人」的结算前后沿用同一组输入，比较两种机位。原生端画面取自独立包。古庭追逐用同一个俯拍机位，黄色标记只在回放中出现。网页端的角色、动作、站位和场景分别与各自改动前的回放对比，队员的路径会影响变身时机。路线图可逐步查看跳跃落点。录像由网页端离屏回放按每秒 30 帧编码，无声。</small></p>
+<p><small>种子　门廊双人和山茶 10，古庭追逐和侧楼母体 7，网页三人变身 18，网页和原生最后一人 9，网页全场结算 1，网页拾星 288，原生拾星 16，原生母体与挥动 4，古庭与庄园连跳、原生屋顶回望和转身 11，网页雾铃街连跳与穿巷 4，空投 30，桥下与门廊 20 和 6，其余 7。三图连跳从出生点模拟，剪去开头一段赶路。</small></p>
+</main>
+<script>
+const by=id=>document.getElementById(id)
+const groups=['原生 · 日夜与手部','网页 · 队员与动作','网页 · 场景与追逐','古庭与庄园 · 连跳','雾铃街 · 屋顶与街巷','新队员','表情与动作','拾星进化','月岭庄园 · 光影','全场结算','变身反应','最后一人','原生 · 短绒','古庭 · 绕柱追逐','雾铃街 · 落点']
+const plates=[
+ ["porch","门廊双人","同一扇窗前，山茶已变成母体。拖动竖线看额头、肩部和手背的短绒，眼睛与胸前宝石仍然光滑。","native","nap"],
+ ["camellia","变身前","第 1166 步　山茶靠近灯窗，比较发梢、外套和花饰的边缘。","native","nap"],
+ ["fleece","正面轮廓","第 1278 步　侧楼的月光照着眉心、围领和肩头。","native","nap"],
+ ["finish","回合合影","第 2518 步　古庭第一回合结束。侧光勾出短绒，嘴和眼睛留出干净的轮廓。","native","nap"],
+ ["portrait","队友近景","第 870 步　紫罗兰的原有发丝保留，比较右后方队友的头发与衣料。","native","nap"],
+ ["sun-turn","首次折返","第 1960 步　黄色标记跟随同一只粉色玩偶。改动前它在柱旁换了方向，新版继续前进。","pursuit"],
+ ["sun-corner","绕柱","第 2040 步　新版已经绕到楼梯一侧，改动前仍在柱子旁边。","pursuit"],
+ ["sun-foot","梯脚","第 2120 步　新版已抵达第一阶，左侧区域有队友先行上楼。","pursuit"],
+ ["sun-ramp","登阶","第 2160 步　对比楼梯与台下的粉色玩偶。两边都是种子 7，全员由 AI 控制。","pursuit"],
+ ["sun-climb","半程","第 2200 步　第 1910 到 2200 步内，这只玩偶更换目标的次数从 22 次降到 0 次。","pursuit"],
+ ["sun-top","上台","第 2240 步　新版已登上 3 米高台，原来还在地面。","pursuit"],
+ ["sun-guard","接近队员","第 2280 步　抵达后根据队员的新位置选择目标。","pursuit"],
+ ["sun-finish","离开","第 2338 步　第一个回合还在继续。摄像机固定在场地上方，整段都没有玩家输入。","pursuit"],
+ ["street-turn","旅店落点","从面包房看向对面屋顶，金边框出了跨巷后的落点。","routes","trim"],
+ ["street-roof","西屋顶","从染坊向面包房起跳，注意对面屋檐内的角标。","routes","trim"],
+ ["street-step2","跨巷落地","从近处看旅店落点，蓝绿色与街面月牙招牌呼应。","routes","trim"],
+ ["street-bridge","木桥","黄铜包边、铆钉和木桥上的铃铛图案。","routes","trim"],
+ ["street-gate","南街货箱","从南门入街，面包和月牙图案分别标出两家店的货箱。","lanes","trim"],
+ ["street-bakery","楼梯","第 180 步　观察木梯侧墙上的分格、金边和月牙标牌。","lanes","trim"],
+ ["street-arch","拱桥下","向北街走，透过桥洞看前面的货箱和巷口。","lanes","trim"],
+ ["street-east","桥下回望","第 590 步　抬头看天桥和桥上队员。","lanes","trim"],
+ ["rooftops","原生 · 回望","第 578 步　从东侧屋顶看回去，检查两端渲染的木桥和落点。","native","trim"],
+ ["moon-startle","惊讶","第 1216 步　山茶变成母体，紫罗兰抬眉、张嘴，上身微微后仰。拖动竖线对照她的视线。","reaction"],
+ ["moon-approach","入场","第 1020 步　从夜鸦的第一人称视角看向两位队友，画面暂时隐藏界面。","reaction"],
+ ["moon-friendly","对视","第 1090 步　紫罗兰面向夜鸦，山茶站在右边。","reaction"],
+ ["moon-join","靠近","第 1120 步　山茶从右边走近，紫罗兰仍看着夜鸦。","reaction"],
+ ["moon-pair","站定","第 1172 步　山茶转向镜头，紫罗兰的视线仍在镜头这边。","reaction"],
+ ["moon-before","变身前","第 1198 步　三人都已停稳，紫罗兰和山茶相距约 1.35 米。","reaction"],
+ ["moon-change","变身","第 1200 步　母体出现。紫罗兰的视线先转向右边，肩膀尚未跟上。","reaction"],
+ ["moon-notice","转头","第 1206 步　紫罗兰转头，卷发慢半拍跟上。","reaction"],
+ ["moon-look","回神","第 1232 步　惊讶的表情开始收住，视线停在母体身上。","reaction"],
+ ["moon-hold","留意","第 1256 步　三人都还在原地，比较紫罗兰变身前后的朝向。","reaction"],
+ ["moon-back","退步","第 1264 步　紫罗兰向后退了一步。","reaction"],
+ ["moon-aside","侧移","第 1276 步　紫罗兰移向画面左侧，两人的轮廓分开了。","reaction"],
+ ["moon-closer","跟上","第 1304 步　母体上前，夜鸦已经退到稍远处。","reaction"],
+ ["moon-rest","停步","第 1378 步　紫罗兰停下来，继续看着近处的母体。","reaction"],
+ ["sun-pair","两人","第 2040 步　日轮古庭第一回合，还剩两名人类。","last"],
+ ["sun-before","同化前","第 2120 步　第 3 号队员即将被同化。","last"],
+ ["sun-alone","最后一人","第 2122 步　人数变为 1 对 9，独自幸存的提示和同化消息同时出现。","last"],
+ ["sun-quiet","消息消退","第 2194 步　同化消息消退，最后一人的提示保留。","last"],
+ ["sun-approach","追来","第 2250 步　从古庭南侧观察台阶和两侧的通道。","last"],
+ ["sun-near","下台阶","第 2320 步　几名感染者一起冲下台阶。","last"],
+ ["sun-close","靠近","第 2382 步　粉色感染者追到圆形图案前。","last"],
+ ["sun-last","最后一刻","第 2438 步　再过一步最后一名人类就会被同化。","last"],
+ ["sun-result","胜负已定","第 2440 步　所有人类已被同化。拉动竖线，比较第一人称和回合结束后的双人镜头。","last","finish"],
+ ["sun-end","下一局前","第 2518 步　比分为 0 比 1。回合卡移到两位队员上方。","last","finish"],
+ ["alone","原生 · 提示","第 2122 步　原生客户端，最后一人和队友同化的提示分别显示在右上角。","native","survival"],
+ ["finish","原生 · 合影","第 2518 步　原生客户端。两位感染者在原地转身，镜头退到侧面。","native","finish"],
+ ["moon-approach","主楼","第 80 步　踏过罗盘，正面看钟楼屋瓦、拱窗花箱和右侧山坡的长桥。","routes","estate"],
+ ["moon-chase","阶梯追逐","第 1330 步　两名母体从地窖追来。观察楼梯侧板与后方的拱桥。","action","estate"],
+ ["moon-turn","花台","第 140 步　从正门向右转。看花台的铜饰、落点和地面的月光。","routes","estate"],
+ ["moon-step1","第一跳","第 184 步　登上 1 米高的第一座花台。","routes","estate"],
+ ["moon-step2","第二跳","第 222 步　落到 2 米高的花台，准备跳向东侧露台。","routes","estate"],
+ ["moon-deck","第三跳","第 266 步　落上东侧 2.5 米露台。","routes","estate"],
+ ["moon-arrival","回望","第 378 步　朝主楼看，右侧栏杆旁原有的悬空光斑已移除。","routes","estate"],
+ ["moon-countdown","守点","第 1194 步　看山茶的衣服边缘、栏杆花圃与远处窗灯。","action","estate"],
+ ["moon-infected","门廊","第 1526 步　切换到第一人称，看主楼的门、窗和红毯。","action","estate"],
+ ["moon-floor","西侧阶梯","第 1800 步　从西侧看补给到达主楼，近处是礼拜堂和观星台。","bridges","estate"],
+ ["moon-silk","空投","第 1702 步　从地面观察降落中的补给与主楼屋顶。","parcel","estate"],
+ ["moon-face","紫罗兰","第 732 步　并排看脸颊、发丝和背景上的窗光。","duet","estate"],
+ ["moon-air","腾空","第 830 步　人物跳起，主楼的钟面和月亮都在视野内。","duet","estate"],
+ ["lobby-7","山茶","大厅近景，观察山茶的额发、衣领与光照。","wardrobe","estate"],
+ ["manor","原生 · 门前","第 120 步　原生端第三人称，观察月光下的人物投影和远处塔楼。","native","estate"],
+ ["star","原生 · 近景","第 1942 步　门前两颗星星，看附近的楼梯和窗灯。","native","estate"],
+ ["ghoul","原生 · 变身","第 1530 步　第一人称回看庭院。","native","estate"],
+ ["street-tie","并列第一","雾铃街第 24040 步　紫罗兰和陪练 7 同为 21 分，并列 MVP。房主可以再开一场。","standings","rank"],
+ ["street-guest","客席视角","同一场雾铃街回放　陪练 4 有 20 分，同另一位队员并列第三。","standings","rank"],
+ ["moon-end","庄园终局","月岭庄园第 24668 步　陪练 5 独得 MVP。紫罗兰 23 分，排在两名并列第二的队员之后。","standings","rank"],
+ ['street-star','拾星','第 1636 步　从箱顶俯视巷子里的毛绒星星。左下角已有一格进化进度。','stars'],
+ ['street-turned','变身','第 1340 步　在第 1332 步被同化，成为普通感染者。','stars'],
+ ['street-tag','同化','第 1456 步　刚在巷口同化一名队员，获得一格进化进度。','stars'],
+ ['street-leap','跨台阶','第 1548 步　从巷子起跳，跨过台阶。','stars'],
+ ['street-close','接近','第 1650 步　俯身准备落地，仍然只有一格进度。','stars'],
+ ['street-evolved','进化','第 1668 步　第 1662 步拾到星星，生命从 289 回到 1289，上限提高到 3000。','stars'],
+ ['street-edge','第三人称','第 1680 步　切换视角看进化时出现的发光星屑。','stars'],
+ ['street-crown','小冠','第 1700 步　进化体跃起，头顶的小冠可以帮助队友辨认。','stars'],
+ ['street-land','落巷','第 1726 步　回到第一人称，沿着街巷前进。','stars'],
+ ['star','原生 · 星星','庄园第 1942 步　前方有两颗掉落的星星。','native'],
+ ['evolved','原生 · 进化','庄园第 2065 步　第 1953、2047 步分别拾到一颗星，完成进化。','native'],
+ ['manor','庄园月色','第 120 步　对照钟楼、月晕、门廊灯光、石板接缝与人物轮廓。','native'],
+ ['courtyard','古庭日照','第 60 步　对比神庙入口、石柱和远处的拱廊。','native'],
+ ['portrait','面部近景','第 870 步　比较眼睑、眼神、嘴角和额发。身旁的队员换了服装。','native'],
+ ['violet','人物逆光','第 857 步　看发束边缘、脸颊和衣领在明暗交界处的变化。','native'],
+ ['mother','母体爪套','第 1260 步　看双手腕带、爪垫和指节。','native'],
+ ['motion','抬爪','第 1270 步　右手先伸，左手跟随，准星保持可见。','native'],
+ ['ghoul','庄园爪套','第 1530 步　普通感染者在月光和暖窗之间的第一人称画面。','native'],
+ ['supply','补给进场','第 1651 步　看绿色十字与空投所在的方向。','native'],
+ ['transition','切图后','第 1295 步　从古庭切到庄园再返回，检查日光、地砖、人物和阴影。','native'],
+ ['match','终局','第 26381 步　古庭回放完成 9 局，最终比分 5 比 4。此前版本取其各自的终局。','native'],
+ ['lobby-1','夜鸦','月岭庄园　看眼角、发梢、护目镜反光和围巾边缘。','wardrobe'],
+ ['lobby-2','黑貂','日轮古庭　看额发、花饰、编发和衣襟的细节。','wardrobe'],
+ ['lobby-3','沙隼','月岭庄园　看短发层次、蓝绿虹膜与背带扣。','wardrobe'],
+ ['sun-open','抬手','第 54 步　左手离开待机位置，手腕和袖口独立转动。','motion'],
+ ['sun-mid','换弹','第 66 步　右下角进度条和角色动作共用回放时钟。','motion'],
+ ['sun-focus','聚焦','第 230 步　检查放大视野里的角色和道具轮廓。','motion'],
+ ['sun-sixth','单手','第 320 步　检查单手姿势、袖口和表面饰线。','motion'],
+ ['moon-countdown','守点合影','第 1194 步　队员各站一角，朝向庭院。看紫罗兰的双手、发束和脸部受光。',true],
+ ['moon-bloom','母体变身','第 1219 步　看蓄力时的身体轮廓、绒面和周围的薄荷色光点。',true],
+ ['moon-chase','阶梯追逐','第 1330 步　前后两名母体分开下台阶，后方能看见夜蛾。',true],
+ ['moon-glow','玩家同化','第 1400 步　玩家刚在第 1399 步被同化。',true],
+ ['moon-infected','第一人称爪套','第 1526 步　看爪垫、短绒和腕带，以及庄园窗灯的光晕。',true],
+ ['cast','角色近景','项目已有的紫发模型接入网页，对照发束、眼神、衣褶和脚底接触。'],
+ ['sun-spawn','古庭 · 主视角','第 15 步　看台阶毯边的起伏、铜饰、石柱阴影与袖口。'],
+ ['sun-third','古庭 · 第三人称','第 52 步　看背后的发束、头身比例和高台的轮廓。'],
+ ['moon-spawn','庄园 · 主视角','第 15 步　看暖光在门廊和窗台间的过渡、旅行箱与铺地。'],
+ ['moon-third','庄园 · 第三人称','第 52 步　看人物在冷暖两片灯光中的辨识度。'],
+ ['moon-outbreak','母体出现','第 1203 步　同一段回放进入感染阶段。'],
+ ['sun-approach','古庭 ① 西台','第 400 步　从西侧楼梯登台。看两座跳柱的金边和远处拱廊。','routes'],
+ ['sun-leap','② 起跳','第 446 步　从西台起跳，对准前方的绿色箭头。','routes'],
+ ['sun-step1','③ 绿柱','第 464 步　第一座跳柱和西台等高。','routes'],
+ ['sun-second','④ 连跳','第 486 步　向稍高的蓝色跳柱起跳。','routes'],
+ ['sun-step2','⑤ 蓝柱','第 502 步　踩上蓝色圆环，准备登上中央高台。','routes'],
+ ['sun-cross','⑥ 跨台','第 524 步　跃上高台。抬眼看对面，红色跳柱通往东台。','routes'],
+ ['sun-center','⑦ 日轮','第 546 步　第三跳落到中间高台，沿着平台跑到另一侧。','routes'],
+ ['sun-vault','⑧ 向东','第 602 步　朝红边石墩起跳。','routes'],
+ ['sun-step3','⑨ 红柱','第 620 步　落到最后一座跳柱，转向东台。','routes'],
+ ['sun-bridge','⑩ 东台','第 654 步　从红边石墩跳向东侧高台。观察两边石柱的柱头。','routes'],
+ ['sun-arrival','⑪ 到达','第 698 步　与队友会合，左侧是猫神像，前方是金字塔。','routes'],
+ ['sun-spawn','古庭 · 出生点','第 14 步　出发前从南侧朝神庙看。','routes'],
+ ['moon-turn','庄园 ① 转向','从正门朝主楼跑，经过旅行箱后向右看。花台上的金色箭头指向露台。','routes'],
+ ['moon-leap','② 花台','从低处跳上第一座花台，保持向前。落稳后再跳第二座。','routes'],
+ ['moon-cross','③ 露台','从第二座花台跳向窗下的宽台。右侧还有一条楼梯路。','routes'],
+ ['moon-arrival','④ 回望','落地回头，可以同时看到主楼、门廊、台阶与刚才的两个落点。','routes'],
+ ['street-cross','旅店屋顶','第 378 步　向东看高架桥和对街的灯串，注意远处房屋轮廓和脚下红瓦。','routes'],
+ ['street-spawn','起点','从南门出发，正对钟楼，左前方是上屋顶的台阶。','routes'],
+ ['street-roof','① 西屋顶','西侧染坊屋顶高 3.25 米，瞄准对面面包房的红瓦。','routes'],
+ ['street-leap','② 跨巷','第 242 步　第一跳，跨过地面通道。','routes'],
+ ['street-step1','③ 面包房','落到 3.75 米屋顶，右转去蓝色旅店。','routes'],
+ ['street-second','④ 第二跳','第 332 步　跳过街道，向 4 米高的旅店前进。','routes'],
+ ['street-bridge','⑤ 天桥','沿着木桥走向东侧屋顶，下方是地面通道。','routes'],
+ ['street-deck','⑥ 东街','第 490 步　看矮墙外，旧版楼脚下露出的天空已经换成了石路、树和街灯。','routes'],
+ ['street-arrival','⑦ 回望','第 578 步　从东侧屋顶回望两次跨巷的落点。','routes'],
+ ['street-lane','街面','从南门沿着箱子间的小路前进。','lanes'],
+ ['street-bakery','店面','第 180 步　经过面包房，转向木桥。','lanes'],
+ ['street-arch','桥前','在街口向左，经拱桥去北街。','lanes'],
+ ['street-under','桥下','第 290 步　脚下是街道，同一位置上方是 4 米高的天桥。','lanes'],
+ ['street-look','仰视','第 524 步　回身抬头，可以看见队员正经过桥面。','lanes'],
+ ['street-east','桥上队员','第 590 步　站在桥下看队员向东跑过铜铃装饰。','lanes'],
+ ['street','原生 · 街面','第 55 步　原生端第三人称。','native'],
+ ['rooftops','原生 · 屋顶','第 578 步　用和网页端相同的输入，完成两次跨巷后回望。','native'],
+ ['lobby-4','深湾','橙色头盔、头灯和救生圈，搭配收敛的笑容。','wardrobe'],
+ ['lobby-5','雪岭','针织护耳帽、雪地靴和绿色短外套。','wardrobe'],
+ ['lobby-6','杏糖','暖橙发色、软耳朵、红色裙摆与铃铛。','wardrobe'],
+ ['lobby-7','山茶','深色短发和垂珠花饰，衣襟压着红色绣边。','wardrobe'],
+ ['lobby-8','星弦','浅紫短发、星形发卡和蓝白披肩。','wardrobe'],
+ ...['sun','moon'].flatMap((place,i)=>[
+  ['face','正面','看眼睛比例、亮点、抬眉和嘴角。'],
+  ['slide','侧移','眼睛先转向，身体跟着转。'],
+  ['turn','转身','看下巴转向和鬓发的延迟。'],
+  ['run','跑动','观察脚底接触和发梢回摆。'],
+  ['air','腾空','抬膝与后腿错开，头发跟随重心变化。'],
+  ['land','落地','第 850 步　落地，随后膝盖和身体短暂下压。'],
+  ['rest','回望','第 958 步　看停步后的表情和发束。']
+ ].map(([id,label,note])=>[place+'-'+id,(i?'夜 · ':'日 · ')+label,note,'duet']))
+]
+const sectionOf=([id,,,g,series])=>series==='nap'?12:g==='pursuit'?13:series==='trim'?14:g==='reaction'?10:g==='last'||series==='survival'||series==='finish'?11:series==='estate'?8:series==='rank'?9:g==='stars'||id==='star'||id==='evolved'?7:g==='duet'?6:g==='wardrobe'&&Number(id.slice(6))>=4?5:
+  (id.startsWith('street')||id==='rooftops')?4:g==='native'?0:g==='routes'?3:g==='wardrobe'||g==='motion'?1:2
+function setCut(v){
+  by('slide').value=v
+  by('panel').style.setProperty('--cut',v+'%')
+  by('oldTag').hidden=v<16
+  by('newTag').hidden=v>84
+  by('handle').hidden=v==0||v==100
+}
+function select(i){
+  let [id,label,note,action,series]=plates[i]
+  let group=action===true?'action':action
+  const compare=series==='finish'||[0,1,2,3,4,6,8,10,12,13,14].includes(sectionOf(plates[i]))
+  by('size').textContent=group==='native'?'Echo　·　原生端回放　·　1280 × 720':'Echo　·　网页端回放　·　1600 × 900'
+  for(const item of ['old','slide','tools'])by(item).hidden=!compare
+  if(compare){
+    by('newTag').hidden=+by('slide').value>84
+    by('old').src=series==='nap'?'nap-before/'+id+'.png':series==='trim'?'trim-before/'+group+'/'+id+'.png':series==='estate'||(group==='routes'&&id.startsWith('moon-'))?'manor-before/'+group+'/'+id+'.png':id==='courtyard'?'native-before/sunrise.png':(group==='native'?'native-before/':group?'prior-'+group+'/':'prior/')+id+'.png'
+  }
+  if(!compare){
+    setCut(0)
+    by('newTag').hidden=true
+  }
+  by('new').src=(group?group+'/':'current/')+id+'.png'
+  by('old').alt=label+' · 改动前'
+  by('new').alt=label+' · 新版'
+  by('caption').textContent=note
+  document.querySelectorAll('#tabs button').forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+}
+function setGroup(index){
+  const buttons=document.querySelectorAll('#tabs button')
+  buttons.forEach((b,k)=>b.hidden=sectionOf(plates[k])!==index)
+  document.querySelectorAll('#platform button').forEach((b,k)=>b.setAttribute('aria-pressed',index===k))
+  setCut(0)
+  select(plates.findIndex(p=>sectionOf(p)===index))
+}
+for(const [i,title] of groups.entries()){
+  const b=document.createElement('button')
+  b.textContent=title
+  b.onclick=()=>setGroup(i)
+  by('platform').append(b)
+}
+for(const [i,[id,label]] of plates.entries()){
+  const button=document.createElement('button')
+  button.textContent=label
+  button.onclick=()=>select(i)
+  by('tabs').append(button)
+}
+by('slide').oninput=e=>setCut(e.target.value)
+for(const b of document.querySelectorAll('[data-value]'))b.onclick=()=>setCut(+b.dataset.value)
+setGroup(12)
+</script></body></html>

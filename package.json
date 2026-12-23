@@ -1,0 +1,53 @@
+{
+  "name": "plush-strike",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "echo:models": "node tools/doll-study/build.mjs && node --test tools/doll-study/test.mjs && node tools/doll-study/show.mjs",
+    "echo:models:shots": "node tools/doll-study/capture.mjs",
+    "echo:dev": "node tools/echo.mjs dev",
+    "echo:package": "node tools/echo.mjs package",
+    "echo:shot": "node tools/echo.mjs shot",
+    "echo:ue:dev": "node tools/echo.mjs ue-dev",
+    "echo:ue:assets": "node tools/echo.mjs ue-assets",
+    "echo:ue:check": "node tools/echo.mjs ue-check",
+    "echo:ue:verify": "node tools/echo.mjs ue-verify",
+    "echo:bio": "node tools/echo.mjs bio",
+    "echo:online": "node tools/echo.mjs online",
+    "echo:online-build": "node tools/echo.mjs online-build",
+    "echo:online-test": "node tools/echo.mjs online-test",
+    "echo:web-test": "node tools/echo.mjs web-test",
+    "echo:art": "node tools/echo.mjs online-build && node tools/art-replay.mjs",
+    "echo:release": "node tools/echo.mjs release",
+    "echo:manor": "node tools/echo.mjs manor",
+    "echo:bio-test": "node tools/echo.mjs bio-test",
+    "echo:bio-capture": "node tools/echo.mjs bio-capture",
+    "echo:bio-film": "node tools/echo.mjs bio-film",
+    "echo:check": "node tools/echo.mjs check",
+    "echo:verify": "node tools/echo.mjs verify",
+    "echo:assets": "node tools/echo.mjs assets",
+    "echo:studio": "node tools/echo.mjs studio",
+    "echo:portraits": "node tools/echo.mjs portraits",
+    "echo:study": "node tools/echo.mjs study",
+    "echo:sun": "node tools/echo.mjs sun",
+    "echo:day": "node tools/echo.mjs day",
+    "echo:loft": "node tools/echo.mjs loft",
+    "echo:expression": "node tools/echo.mjs expression",
+    "echo:reel": "node tools/echo.mjs reel",
+    "echo:motion": "node tools/echo.mjs motion",
+    "echo:motion-stills": "node tools/echo.mjs motion-stills",
+    "echo:native": "node tools/echo.mjs native",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^6.0.0"
+  }
+}

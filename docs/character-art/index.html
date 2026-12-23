@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毛绒反击 · 角色立绘室</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:#382822;background:#faf6ef;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main,nav{max-width:1400px;width:93%;margin:auto}main{padding:0 0 56px}
+a{color:#933e25;text-underline-offset:4px}nav{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #dacbc0;padding:18px 0;flex-wrap:wrap}
+nav b{font-size:17px;letter-spacing:1px}nav div{display:flex;gap:16px;flex-wrap:wrap}
+nav a{text-decoration:none;color:#5e4234}a:hover{text-decoration:underline}
+h1,h2,h3,p,figure{margin:0}h1,h2{font-family:Georgia,"Songti SC",SimSun,serif;letter-spacing:.035em;line-height:1.3}
+h1{font-size:clamp(36px,4.8vw,70px)}h2{font-size:clamp(26px,2.5vw,38px)}
+h3{font-size:17px}p{color:#725f53}header{display:flex;align-items:end;justify-content:space-between;padding:30px 0 20px;gap:14px}
+section{padding:30px 0 20px;border-top:1px solid #d9c8bb;margin-top:25px}
+.small{font:600 12px/1.6 system-ui;letter-spacing:.16em;color:#a84c30;display:block;margin-bottom:8px}
+.controls{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+button{cursor:pointer;font:inherit;border:1px solid #d3bfb1;color:#49342b;padding:7px 16px;border-radius:24px;background:transparent}
+button[aria-pressed=true],button:hover{color:#fffaf4;background:#513326;border-color:#513326}
+main img{display:block;width:100%;border-radius:12px}
+.hero{display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:clamp(20px,4vw,68px);padding-right:2vw}
+#featured{max-height:67vh;min-height:290px;object-fit:contain;background:#efe5da}
+.hero aside{display:grid;gap:16px}.hero h2{font-size:clamp(28px,3vw,47px)}
+figure a,.zoom{display:block;cursor:zoom-in;text-decoration:none}
+#view{position:relative}
+#open{position:absolute;right:12px;bottom:12px;padding:4px 12px;border-radius:32px;background:#38251ccc;color:#fff4db;font-size:13px;pointer-events:none}
+.note{border-left:3px solid #b1644e;padding-left:12px;font-size:14px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;gap:14px}.faces{grid-template-columns:repeat(5,minmax(0,1fr))}.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.crop{display:block;overflow:hidden;position:relative;aspect-ratio:1/1.06;border-radius:10px;background:#e7dcce}
+.crop img{position:absolute;max-width:none;width:var(--w);top:50%;left:50%;transform:translate(var(--x),var(--y));border-radius:0}
+.full .crop{aspect-ratio:2/3}.full .crop img{width:100%;height:100%;object-fit:contain;inset:0;transform:none}
+figcaption{padding:10px 1px 0;font-size:14px;color:#776358}figcaption b{display:block;color:#432c20;font-size:16px}
+.faces+div{margin-top:17px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.card img{object-fit:contain;background:#ede4d9;aspect-ratio:3/2}
+.card a{display:inline-block}.card .zoom{display:block}.card p{padding-top:8px}
+.bio{width:100%;display:grid;grid-template-columns:1.75fr 1fr;gap:22px;align-items:center}
+.bio figure a{display:inline}.bio aside{display:grid;gap:14px}
+footer{margin-top:25px;border-top:1px solid #dacbc0;padding:16px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.maps article{padding:18px;background:#efe6da;border-radius:12px}.maps p{margin:6px 0}
+@media(max-width:950px){.hero,.bio{grid-template-columns:1fr;padding:0;gap:16px}.hero aside{gap:8px}header{align-items:start;flex-direction:column}.faces{grid-template-columns:repeat(3,1fr)}.maps{grid-template-columns:1fr}.bio aside img{max-width:500px}.hero h2{font-size:26px}nav div{font-size:14px}}
+@media(max-width:620px){.faces{grid-template-columns:repeat(2,1fr)}.duo{grid-template-columns:1fr}#featured{min-height:0}nav div{gap:11px}button{padding:6px 10px;font-size:14px}section{margin-top:12px;padding-top:20px}}
+</style>
+<nav id="top"><b>毛绒反击　/　角色立绘室</b><div><a href="#fox">灵狐者</a><a href="#yun">云悠悠</a><a href="#bio">生化</a><a href="#cast">保卫者</a><a href="#maps">地图资料</a></div></nav>
+<main>
+<header id="fox"><div><span class="small">01　/　双阵营</span><h1>灵狐者</h1></div>
+<div class="controls" id="variant"><button aria-pressed="true">毛绒精修</button><button aria-pressed="false">初版表情</button><button aria-pressed="false">常规立绘</button></div></header>
+<div class="hero">
+<figure id="view"><a id="primary" href="fox-pair.png"><img id="featured" alt="深色短发保卫者与浅金帽装潜伏者" src="fox-pair.png"></a><span id="open">查看原图 ↗</span></figure>
+<aside>
+<div><span class="small">保卫者　×　潜伏者</span><h2 id="title">收回视线，留一点笑</h2></div>
+<p id="desc">左边保卫者用深色偏分短发、银发卡和红肩绳。右边潜伏者用浅金发束包住脸颊，帽檐投下软影，微微张嘴露出一线牙齿。两人都把视线收回到镜头附近。</p>
+<p>对照<a href="https://cf.17173.com/content/04012017/090344354.shtml">经典双阵营图</a>和一碗清水水的<a href="https://www.bilibili.com/video/BV1Dy4E6uEjt/?t=5">金帽近景</a>。领口、袖标和鞋靴作了布偶化简化。</p>
+<p class="note">本页保留选稿过程。已采用的六张立绘制作成了十二套造型。<a href="../doll-study/index.html">查看立绘与实机对照 →</a></p>
+</aside></div>
+<section id="yun">
+<div class="line"><div><span class="small">02　/　脸型与神态</span><h2>云悠悠</h2></div>
+<div class="controls" id="scale"><button aria-pressed="true">面部近景</button><button aria-pressed="false">看完整原图</button></div></div>
+<div class="grid faces" id="faces"></div>
+<div><p>近景按脸宽大致对齐，便于看眼睑、视线和嘴角。切换原图可以看完整比例。旧实机的取景和光照不同。</p><a href="../yun-youyou/portrait.png">查看原常规立绘 ↗</a></div>
+</section>
+<section id="bio">
+<div class="line"><div><span class="small">03　/　生化角色</span><h2>绿巨人、红色生化幽灵与疯狂宝贝</h2></div></div>
+<div class="bio"><figure><a href="bio-trio.png"><img src="bio-trio.png" alt="生化三人组精修稿"></a></figure><aside>
+<a href="bio-first.png" class="zoom"><img src="bio-first.png" alt="绿巨人和疯狂宝贝初稿"></a>
+<p>双人初稿中绿巨人的笑嘴偏大，护士的腿也偏长。三人稿缩小了牙齿，收短了四肢，把两根蓝色软管移到同侧。胸前搭带、帽子和金属分片仍有简化。</p>
+<p>可对照<a href="https://www.bilibili.com/video/BV1Dy4E6uEjt/?t=13">宽肩和短腿</a>、<a href="https://www.bilibili.com/video/BV1xxkxzzEH5/?t=14">三人表情</a>与<a href="https://www.bilibili.com/video/BV1nRs36aEPm/?t=9">侧分白发和耳盘</a>。</p>
+</aside></div>
+</section>
+<section id="cast">
+<div class="line"><div><span class="small">04　/　保卫者</span><h2>服装与表情</h2></div></div>
+<div class="grid duo">
+<figure class="card"><a class="zoom" href="rose-zero.png"><img src="rose-zero.png" alt="夜玫瑰和零"></a>
+<figcaption><b>夜玫瑰与零</b><a href="rose-zero-uniforms.png">常规立绘</a>　·　<a href="https://cf.17173.com/content/2013-09-11/20130911110313705_all.shtml?_platform=PC">夜玫瑰服装</a>　·　<a href="https://cf.17173.com/content/12172015/155557345.shtml">零的三形态</a></figcaption><p>船形帽、低盘发和白色滚边对应夜玫瑰。零用高发髻、蓝色立领和双扣腰带。前者抿嘴侧看，后者捂嘴眨眼。</p></figure>
+<figure class="card"><a class="zoom" href="swat-omoh.png"><img src="swat-omoh.png" alt="斯沃特和奥摩"></a>
+<figcaption><b>斯沃特与奥摩</b><a href="swat-omoh-uniforms.png">常规立绘</a>　·　<a href="https://games.sina.com.cn/o/z/cf/2014-11-25/1426585700.shtml">端游 2.0 造型资料</a>　·　<a href="https://www.bilibili.com/video/BV1UVsg66Ezi/?t=1">滑梯前的队员</a></figcaption><p>黑盔护目镜和灰绿包耳盔分别保留。面罩遮住了嘴，靠挑眉、笑眼和歪头传达情绪。</p></figure>
+</div></section>
+<section id="maps"><div class="line"><div><span class="small">05　/　公开资料</span><h2>三张经典地图</h2></div><a href="maps.md">完整资料索引 ↗</a></div>
+<div class="grid maps">
+<article><h3>寂静村</h3><p>16 人版有斜俯视图，能看到街巷和成排屋顶，缺少楼层标高与比例尺。</p><a href="https://www.sohu.com/a/380056174_120099891">图文</a>　<a href="https://5b0988e595225.cdn.sohucs.com/images/20200314/86d6f0b132494abd9d2d71407c7b08da.jpeg">俯视图</a></article>
+<article><h3>夜幕山庄</h3><p>分区图集包含主楼外景、庭院和车库二层，未核实原版各层平面图。</p><a href="https://cf.17173.com/content/04292016/100932717_all.shtml">主楼与庭院</a>　<a href="https://cf.17173.com/content/04292016/100148968_all.shtml">车库与室内</a></article>
+<article><h3>生化金字塔</h3><p>可核对旧版夜景与不同区域照片，尚未核实完整俯视图和三维尺寸。</p><a href="https://games.sina.com.cn/o/n/2009-08-18/1639332916.shtml">原版夜景</a>　<a href="https://cf.17173.com/content/2014-09-26/20140926161327123_all.shtml">分区图集</a></article>
+</div></section>
+<footer><span>图片仅作美术对比　·　<a href="prompts.md">生成记录</a>　·　<a href="yun-comparison.png">脸部对照截图</a></span><a href="#top">返回顶部 ↑</a></footer>
+</main>
+<script>
+const variants=[
+  ['fox-pair.png',document.getElementById('title').textContent,document.getElementById('desc').textContent],
+  ['fox-exchange.png','互看的幅度偏大','第一稿把两人的视线都推到了眼角，金帽角色的张嘴幅度也比较大。可以和精修稿对照，看同样的衣装下表情对气质的影响。'],
+  ['fox-uniforms.png','两种不同的肩线','保卫者有短袖、肩绳和黑色高筒靴。潜伏者有小檐帽、无袖立领、双排扣与绑带鞋。常规稿里的肩绳和毛绒稿分处不同侧，毛绒稿采用原画正面的方向。']
+];
+function toggle(id,select){
+  const items=document.querySelectorAll('#'+id+' button');
+  items.forEach((button,i)=>button.onclick=()=>{
+    items.forEach((other,j)=>other.setAttribute('aria-pressed',String(i===j)));
+    select(i);
+  });
+}
+toggle('variant',i=>{
+  const [src,t,d]=variants[i];
+  document.getElementById('primary').href=src;
+  document.getElementById('featured').src=src;
+  document.getElementById('title').textContent=t;
+  document.getElementById('desc').textContent=d;
+});
+const faces=document.getElementById('faces');
+for(const [src,name,remark,w,x,y] of [
+  ['../yun-youyou/plush.png','旧立绘','头顶到下巴约占全身 37%，面中有一道竖缝。',215,49,25],
+  ['../online/native/portrait.png','旧实机','眼睛正视，嘴角张开。下颌是一段平缓的宽弧。',375,45.1,45.7],
+  ['yun-aside.png','A　侧看','眉峰拉开了高低，瞳孔偏得太远，更像在吐槽。',260,50.5,21.6],
+  ['yun-smile.png','B　放松','头高约占全身 30%，下巴收窄。适合作为安静状态。',265,50,21.7],
+  ['yun-wave.png','C　招呼','头高约占全身 34%。手、眉毛和笑嘴一起回应眼前的人。',229,50,25.3],
+]){
+  const card=document.createElement('figure');
+  const a=document.createElement('a'),img=new Image(),caption=document.createElement('figcaption'),strong=document.createElement('b');
+  a.href=img.src=src;img.alt=name;a.className='crop';
+  a.style.cssText='--w:'+w+'%;--x:-'+x+'%;--y:-'+y+'%';
+  strong.textContent=name;caption.append(strong,remark);a.append(img);card.append(a,caption);faces.append(card);
+}
+toggle('scale',i=>faces.classList.toggle('full',i===1));
+</script></html>

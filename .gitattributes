@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.glb binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.wav binary
+*.terrain binary
+*.cmd text eol=crlf

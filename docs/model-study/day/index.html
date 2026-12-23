@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云悠悠 · 庭院日光对照</title>
+<style>
+  :root{color-scheme:dark;--gold:#ffda9d;--ink:#151817;--dim:#bec4c1;--stroke:#3f4542}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--ink);color:#fffaf1;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+  main{width:min(95vw,1920px,max(900px,calc((100vh - 184px)*16/9)));margin:auto;padding:17px 0}
+  header,.mark,nav,.row,button,footer,.files,a{display:flex;align-items:center}
+  header,.row,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .mark{gap:12px}
+  .mark svg{color:var(--gold)}
+  h1{font-size:20px;letter-spacing:.04em;font-weight:600;line-height:1.3;margin:0}
+  small{font-size:12px;letter-spacing:.1em;color:var(--dim)}
+  nav{gap:4px}
+  button,a{color:var(--dim);text-decoration:none;gap:8px;justify-content:center;white-space:nowrap;cursor:pointer}
+  button{min-height:36px;border-radius:6px;background:transparent;border:1px solid transparent;padding:0 11px;font:inherit}
+  button:hover{background:#292f2d;color:white}
+  button:focus-visible,a:focus-visible,figure:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+  button[aria-pressed=true]{background:var(--gold);color:#302315;font-weight:600}
+  #lenses{border:1px solid var(--stroke);padding:3px;border-radius:9px}
+  #lenses button{min-height:32px;padding-inline:16px}
+  figure{margin:14px 0;border-radius:8px;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:#232625;--cut:50%}
+  figure img,#slider{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;margin:0}
+  #left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  #slider{z-index:1;appearance:none;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:1px}
+  #slider::-moz-range-thumb{width:1px;height:1px;border:0}
+  #line{position:absolute;inset-block:0;left:var(--cut);border-left:2px solid white;transform:translateX(-50%);filter:drop-shadow(0 1px 4px #15252188)}
+  #line svg{position:absolute;left:-1px;top:81%;transform:translate(-50%,-50%);background:white;border-radius:50%;color:#222a26}
+  .tag{position:absolute;top:14px;color:white;font-size:13px;background:#141715dc;padding:5px 11px;border-radius:4px}
+  #a{left:14px}#b{right:14px}
+  #choices button{padding:5px 11px 5px 6px}
+  #choices img{width:54px;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
+  #pairs button{border-color:var(--stroke);font-size:13px}
+  #pairs button[aria-pressed=true]{color:var(--gold);border-color:currentColor;background:#322d24}
+  .compare-label{color:var(--dim);display:flex;gap:6px;align-items:center;font-size:13px;margin-right:6px}
+  footer{margin-top:12px;font-size:13px;color:var(--dim)}
+  .files{gap:20px}
+  a{color:var(--gold);gap:5px}
+  a:hover{color:white}
+  a:after{content:"↗";font-size:16px}
+  @media(max-width:1080px),(max-height:770px){
+    #choices img{display:none}
+    #choices button{padding:0 10px}
+    #pairs button{padding:0 9px}
+  }
+  @media(max-width:890px){
+    #choices,#pairs{width:100%}
+    .row{gap:8px}
+    .row button{flex:1;padding:0}
+    .tag{top:8px;font-size:11px;padding:3px 6px}
+    #a{left:8px}#b{right:8px}
+    #line svg{width:29px;height:29px}
+  }
+  @media(max-width:580px){
+    main{padding:12px 0}
+    h1{font-size:18px}
+    body,#pairs button{font-size:12px}
+    #lenses{width:100%}
+    #choices{display:grid;grid-template-columns:1fr 1fr}
+    #lenses button{flex:1}
+    #pairs button{padding:0 2px}
+    .compare-label{display:none}
+    footer{gap:6px;font-size:12px}
+    figure{margin:10px 0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">
+      <svg width="38" height="40" viewBox="0 0 38 40" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 36V19a16 16 0 0 1 32 0v17ZM3 30l17-8 15 5M3 35l17-7 15 5"/>
+        <circle cx="17" cy="15" r="4" fill="currentColor"/>
+      </svg>
+      <div><h1>云悠悠 · 庭院日光</h1><small>UE 5.9　实机截图</small></div>
+    </div>
+    <nav id="lenses" aria-label="机位">
+      <button value="close" aria-pressed="false">近景</button>
+      <button value="full" aria-pressed="true">全身</button>
+      <button value="wide" aria-pressed="false">游戏视距</button>
+    </nav>
+  </header>
+  <figure id="frame">
+    <img id="right" src="new-full.png" alt="新庭院 · 天光与日光 · 全身" draggable="false" fetchpriority="high">
+    <div id="compare" hidden>
+      <img id="left" alt="" draggable="false">
+      <span class="tag" id="a"></span><span class="tag" id="b"></span>
+      <div id="line" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/>
+        </svg>
+      </div>
+      <input id="slider" type="range" min="0" max="100" value="50" aria-label="拖动分界线对比两张截图">
+    </div>
+  </figure>
+  <div class="row">
+    <nav id="choices" aria-label="单图切换">
+      <button value="new" aria-pressed="true"><img alt="">新庭院</button>
+      <button value="old"><img alt="">上版暖阳庭院</button>
+      <button value="oldrim"><img alt="">上版侧逆光</button>
+      <button value="gray"><img alt="">灰白场景</button>
+    </nav>
+    <nav id="pairs" aria-label="拖动对照">
+      <span class="compare-label">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M10 1v18M7 4H2v12h5m6 0h5V4h-5"/>
+        </svg>
+        拖动对照
+      </span>
+      <button value="old">上版 / 新版</button>
+      <button value="oldrim">侧逆光 / 新版</button>
+      <button value="gray">灰白 / 新版</button>
+    </nav>
+  </div>
+  <footer>
+    <span id="note" aria-live="polite">新庭院 · 天光与日光</span>
+    <div class="files">
+      <a id="originalA" target="_blank" rel="noopener" hidden></a>
+      <a id="originalB" target="_blank" rel="noopener" href="new-full.png">新庭院原图</a>
+    </div>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const names = {
+    new: '新庭院 · 天光与日光',
+    old: '上版暖阳庭院',
+    oldrim: '上版庭院侧逆光',
+    gray: '灰白场景 · 天光与日光'
+  };
+  const short = {new:'新庭院', old:'上版暖阳庭院', oldrim:'上版侧逆光', gray:'灰白场景'};
+  const lenses = {close:'近景', full:'全身', wide:'游戏视距'};
+  let lens = 'full', scene = 'new', versus = null;
+  const file = id => id + '-' + lens + '.png';
+  const buttons = id => $(id).querySelectorAll('button');
+
+  function updateCut() {
+    const cut = Number($('slider').value);
+    $('frame').style.setProperty('--cut', cut + '%');
+    $('slider').setAttribute('aria-valuetext', short[versus]+' '+cut+'%，新庭院 '+(100-cut)+'%');
+    $('a').hidden = cut < 29;
+    $('b').hidden = cut > 71;
+  }
+
+  function display(image,link,id) {
+    $(image).src = $(link).href = file(id);
+    $(image).alt = names[id] + ' · ' + lenses[lens];
+    $(link).textContent = short[id] + '原图';
+  }
+
+  function render() {
+    display('right','originalB',versus ? 'new' : scene);
+    $('compare').hidden = $('originalA').hidden = !versus;
+    if (versus) {
+      display('left','originalA',versus);
+      $('a').textContent = short[versus];
+      $('b').textContent = short.new;
+      updateCut();
+    }
+    $('note').textContent = versus ? '拖动分界线，或聚焦画面后按方向键。点击场景名称查看单图。' : names[scene];
+    for (const b of buttons('lenses')) b.setAttribute('aria-pressed', b.value === lens);
+    for (const b of buttons('pairs')) b.setAttribute('aria-pressed', b.value === versus);
+    for (const b of buttons('choices')) {
+      b.setAttribute('aria-pressed', !versus && b.value === scene);
+      b.firstElementChild.src = file(b.value);
+    }
+  }
+
+  for (const b of buttons('lenses')) b.onclick = () => { lens = b.value; render(); };
+  for (const b of buttons('choices')) {
+    b.title = names[b.value];
+    b.onclick = () => { scene = b.value; versus = null; render(); };
+  }
+  for (const b of buttons('pairs')) {
+    b.title = names[b.value] + ' 对比 ' + names.new;
+    b.onclick = () => {
+      if (!versus || ['0','100'].includes($('slider').value)) $('slider').value = 50;
+      versus = b.value;
+      render();
+    };
+  }
+  $('slider').oninput = updateCut;
+  render();
+</script>
+</body>
+</html>
