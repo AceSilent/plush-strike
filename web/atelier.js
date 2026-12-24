@@ -213,7 +213,7 @@ export async function detailedCast(own,props,bindCloth){
     const weights=face.morphTargetInfluences;
     faceWeights(mood).forEach((value,i)=>weights[i]=value);
     const hold=lobby?0:1;
-    const {slot,dip,roll,pull}=lobby?{slot:0,dip:0,roll:0,pull:0}:poseAt(p);
+    const {model,dip,roll,pull}=lobby?{model:0,dip:0,roll:0,pull:0}:poseAt(p);
     const active=!!p.kick||!!p.alert;
     a.ready+=((active?1:0)-a.ready)*(1-Math.exp(-d*14));
     const raise=hold*a.ready*(1-dip)*(1-roll);
@@ -226,7 +226,7 @@ export async function detailedCast(own,props,bindCloth){
     b[8].rotation.x+=.61*dip+.44*pull;
     grip.visible=!lobby;
     if(!lobby){
-      const item=props[slot]??props[0];
+      const item=props[model]??props[0];
       if(grip.children[0]?.name!==item.name)grip.clear().add(item.clone());
       grip.position.set(.016,-.038,.044);
       grip.scale.setScalar(.9);

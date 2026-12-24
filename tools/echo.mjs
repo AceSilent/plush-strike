@@ -70,7 +70,10 @@ writeFileSync(join(work, 'sdk.ts'), [
   'export { PLUSH_BIO_FEATURES_OFF } from ' + link('games/plush-biohazard/render/features.ts') + ';',
   'export { readScript } from ' + link('src/engine/game.ts') + ';',
   'export { linear } from ' + link('src/engine/render/core-scene.ts') + ';',
-  'export { CLIPS, CUE_SOUND } from ' + link('games/plush-biohazard/render/audio.ts') + ';',
+  // Optional per-window calls of newer Echo hosts. Older checkouts lack them,
+  // and the game falls back to the 1280 x 720 layout and no capture prompt.
+  'import type { Scene as HostScene } from ' + link('src/engine/render/core-scene.ts') + ';',
+  'export type WindowScene = HostScene & { uiViewport?(): readonly [number, number]; pointerLocked?(): boolean };',
   '',
 ].join('\n'));
 

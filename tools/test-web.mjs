@@ -21,7 +21,7 @@ try{
       {cwd:folder,stdio:['ignore','pipe','inherit'],windowsHide:true});
     await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Room host failed');})]);
   }
-  browser=await chromium.launch({headless:true,channel:'msedge',args:['--disable-background-timer-throttling',
+  browser=await chromium.launch({headless:true,channel:process.env.ECHO_BROWSER||'msedge',args:['--disable-background-timer-throttling',
     '--disable-renderer-backgrounding','--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
     ...(localTLS?['--host-resolver-rules=MAP play.example.test 127.0.0.1','--no-proxy-server']:[])]});
   const make=async(index)=>{
@@ -203,6 +203,30 @@ try{
     await b.waitForTimeout(320);
     await shot(b,shotName);
   }
+  await b.keyboard.press('Escape');
+  await b.locator('#pause [data-act="leave"]').click();
+  await b.locator('#create:enabled').waitFor();
+  // The large town is built by a worker after it is chosen.
+  await b.click('[data-stage="4"]');
+  await b.waitForTimeout(6500);
+  await shot(b,'harbor-lobby');
+  await b.click('#create');
+  await b.click('#start');
+  await b.locator('#hud').waitFor();
+  await b.waitForFunction(()=>document.getElementById('location').textContent==='风车港');
+  if(await b.isVisible('#resume'))await b.click('#resume');
+  await b.locator('#overlay').waitFor({state:'hidden'});
+  for(const [key,name] of [['5','三连发步枪'],['g','风暴'],['g','旋风'],['g','三连发步枪'],['g','风暴']]){
+    await b.keyboard.press(key);
+    await b.waitForFunction(name=>document.getElementById('gear').textContent.includes(name),name);
+    // A model is only changed once the last one is up.
+    await b.waitForTimeout(420);
+  }
+  await b.waitForTimeout(500);
+  await shot(b,'harbor-first');
+  await b.keyboard.press('v');
+  await b.waitForTimeout(450);
+  await shot(b,'harbor-third');
   await b.keyboard.press('Escape');
   await b.locator('#pause [data-act="leave"]').click();
   await b.locator('#create:enabled').waitFor();

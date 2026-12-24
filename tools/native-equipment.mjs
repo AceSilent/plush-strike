@@ -1,4 +1,4 @@
-import {liveGear} from './gear.mjs';
+import {liveGear,liveCount} from './gear.mjs';
 import {fieldGloves} from '../web/field-gloves.js';
 import sharp from 'sharp';
 
@@ -59,5 +59,5 @@ function gloves(){
 }
 export async function equipmentModels(){
  const texture=await grain();
- return [...Array.from({length:6},(_,index)=>({name:'kit'+index,textures:[texture],parts:liveGear(index).parts.map(surface)})),gloves()];
+ return [...Array.from({length:liveCount},(_,index)=>({name:'kit'+index,textures:[texture],parts:liveGear(index).parts.map(surface)})),gloves()];
 }

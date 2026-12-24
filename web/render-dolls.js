@@ -1,6 +1,7 @@
 import {yunGaze} from '../echo/yun-gaze.ts';
 import * as T from 'three';
 import {poseAt,carry,eyePose} from '../echo/hand-pose.ts';
+import {weapons} from '../echo/equipment.ts';
 import {fieldGloves} from './field-gloves.js';
 import {sleeveCuts} from '../echo/sleeve-cuts.js';
 import { getPlushBumpMap } from '../src/textures.js';
@@ -9,7 +10,7 @@ import grips from '../assets/portrait-grips.json' with { type:'json' };
 
 // The two visual tracks in the staged art are already in Three's Y-up space.
 export async function loadProps() {
-  return Promise.all(Array.from({ length:6 }, async (_, slot) => {
+  return Promise.all(Array.from({ length:weapons.length }, async (_, slot) => {
     const response = await fetch('/gear/' + slot + '.json');
     if (!response.ok) throw new Error('无法加载道具 ' + slot);
     const { parts } = await response.json(), group = new T.Group();
@@ -175,6 +176,16 @@ export function makeCast(resources, props,bindCloth) {
   }
   const sphere = new T.SphereGeometry(1,20,14);
   const root = new T.Group(), foreground = new T.Group();
+  // Barrel clusters coast to a stop. Display only, one angle per seat.
+  const rotors=new Map();
+  function rotor(id,kick=0,time=0){
+    const r=rotors.get(id)??{angle:0,rate:0,time};
+    const dt=Math.min(.1,Math.max(0,time-r.time));
+    r.rate+=((kick?32:0)-r.rate)*(1-Math.exp(-dt*(kick?14:1.9)));
+    r.angle=(r.angle+r.rate*dt)%(2*Math.PI);r.time=time;
+    rotors.set(id,r);
+    return r.angle;
+  }
   for (const prop of props) resources(prop);
   function cached(pool, key, build) {
     if (!pool.has(key)) {
@@ -271,8 +282,8 @@ export function makeCast(resources, props,bindCloth) {
         rightArm.scale.setScalar(1-(side===1?.16:0)*Math.max(0,squash));
       }
     } else {
-      const held=carry(template?variant:'standIn',p,...rig.shoulders,stride,wave);
-      const prop=props[held.slot]??props[0];
+      const held=carry(template?variant:'standIn',{...p,rotor:rotor(p.id,p.kick,time)},...rig.shoulders,stride,wave);
+      const prop=props[held.model]??props[0];
       if(rig.accessory?.name!==prop.name){
         rig.accessory?.removeFromParent();rig.accessory=prop.clone();
         if(template)for(const glove of shortGloves)rig.accessory.add(glove.clone());
@@ -283,6 +294,7 @@ export function makeCast(resources, props,bindCloth) {
       rig.accessory.quaternion.set(held.q.x,held.q.y,held.q.z,held.q.w);
       rig.accessory.scale.setScalar(held.factor);
       rig.accessory.children[1].position.copy(held.travel);
+      rig.accessory.children[1].quaternion.set(held.turn.x,held.turn.y,held.turn.z,held.turn.w);
       if(template){
         const {main,support,supportTurn:r,size}=held.gloves;
         const [, ,hand,off]=rig.accessory.children;
@@ -297,8 +309,9 @@ export function makeCast(resources, props,bindCloth) {
     }
   }
   function firstPerson(p, view, time, template=null, variant=null, aspect=16/9) {
-    const {slot}=poseAt(view);
-    const key = p.infected ? template??'infected' : slot;
+    view={...view,rack:p.rack,ammo:p.ammo,rotor:p.infected?0:rotor('eye',view.kick,time)};
+    const {model}=poseAt(view);
+    const key = p.infected ? template??'infected' : model;
     const item = cached(hands, key, () => {
       if (p.infected) {
         if(template)return infectedSleeves(template,variant);
@@ -313,7 +326,7 @@ export function makeCast(resources, props,bindCloth) {
         }
         return pair;
       }
-      const group=props[slot].clone();
+      const group=props[model].clone();
       for(const glove of gloves)group.add(glove.clone());
       return group;
     });
@@ -348,10 +361,11 @@ export function makeCast(resources, props,bindCloth) {
       }
       return;
     }
-    const {at,q,travel,main,support,supportTurn:r}=eyePose(view,time,p.speed,p.step,p.dash??0);
+    const {at,q,travel,turn,main,support,supportTurn:r}=eyePose(view,time,p.speed,p.step,p.dash??0);
     foreground.position.copy(at);
     foreground.quaternion.set(q.x,q.y,q.z,q.w);
     item.children[1].position.copy(travel);
+    item.children[1].quaternion.set(turn.x,turn.y,turn.z,turn.w);
     item.children[2].position.copy(main);
     item.children[3].position.copy(support);
     item.children[3].quaternion.set(r.x,r.y,r.z,r.w);

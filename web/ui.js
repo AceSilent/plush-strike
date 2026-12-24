@@ -1,12 +1,11 @@
 import {lastStand} from '../echo/last-stand.ts'
 import {standings} from '../echo/standings.ts'
 import {names as skins,skinOrDefault,bioNames,validBio} from '../online/roster.mjs'
-export const locations = ['日轮古庭', '月岭庄园', '雾铃街', '寂静村']
-import {loadout,swapTicks} from '../echo/equipment.ts'
-const gear=loadout.map(t=>t.name)
+export const locations = ['日轮古庭', '月岭庄园', '雾铃街', '寂静村', '风车港']
+import {racks,swapTicks,weapons} from '../echo/equipment.ts'
 const controls = [
   ['移动', 'W A S D'], ['跳跃 / 冲刺', '空格 / Shift'], ['攻击 / 观战切换', '鼠标左键'],
-  ['切换瞄准', '鼠标右键 / E'], ['切换装备', '1 – 6 / 滚轮 / Q'], ['换弹', 'R'],
+  ['切换瞄准', '鼠标右键 / E'], ['切换装备', '1 – 6 / 滚轮 / Q'], ['更换型号', 'G'], ['换弹', 'R'],
   ['切换视角', 'V'], ['切换声音', 'M'], ['查看记分板', '按住 Tab'], ['打开菜单 / 邀请好友', 'Esc']
 ]
 const paths = {
@@ -59,7 +58,16 @@ const village = '<rect width="176" height="94" fill="#0e1936"/>'+
   '<path stroke="#ff87ac" stroke-width="4" d="M8 19L35 30"/><path stroke="#ffe1c3" stroke-width="2" d="M9 19L34 29"/>'+
   '<path fill="#ffae88" d="M79 43V49L85 52V45ZM119 41L127 37V43L119 47ZM151 30H158V33H151Z"/>'+
   '<path fill="#ffb188" fill-opacity=".45" d="M151 33L134 64L155 77L176 61L158 33Z"/>'
-const postcards=[day,night,street,village]
+// The canal, the mill on its hill and the gabled quay.
+const port = '<rect width="176" height="94" fill="#8fd0f0"/><path fill="#fff" fill-opacity=".85" d="M8 25q6-11 17-6 9-9 19 1 11 0 10 9H9q-7-1-1-4ZM118 16q8-9 17-2 11-3 13 6H116Z"/>'+
+  '<path fill="#6fae62" d="M0 62Q30 34 66 62V94H0Z"/><path fill="#f1e2c4" d="M26 50 30 24H42L46 50Z"/><path fill="#9c3f34" d="M29 24q7-11 14 0Z"/>'+
+  '<path stroke="#7b5236" stroke-width="2.4" d="M36 24 17 9M36 24 53 6M36 24 54 40M36 24 19 41"/><path fill="#fff3da" d="M19 6 32 17 28 21 15 10ZM55 9 43 21 39 17 51 5ZM52 43 41 31 45 27 57 38ZM16 38 29 27 33 31 20 43Z"/>'+
+  '<path fill="#c65b41" d="M66 70V36L76 25 86 36V70Z"/><path fill="#efc97d" d="M86 70V40H90V34H94V29H100V34H104V40H108V70Z"/><path fill="#6f97b8" d="M108 70V38L118 27 128 38V70Z"/><path fill="#d98c86" d="M128 70V42L139 30 150 42V70Z"/>'+
+  '<path fill="#a9523c" d="M150 70V22L156 11 162 22V70Z"/><path fill="#7d9a78" d="M162 70V44L171 34 176 39V70Z"/>'+
+  '<path fill="#fff8e6" d="M71 41h4v6h-4zm7 0h4v6h-4zM91 45h4v6h-4zm8 0h4v6h-4zM112 43h4v6h-4zm8 0h4v6h-4zM133 47h4v6h-4zm8 0h4v6h-4zM154 27h4v7h-4z"/>'+
+  '<path fill="#d9cdb4" d="M0 68H176V77H0Z"/><path fill="#3f9fc4" d="M0 77H176V94H0Z"/><path stroke="#b5e6f2" stroke-width="1.6" stroke-dasharray="13 9" d="M4 83H172M20 89H170"/>'+
+  '<path fill="#e9ddc6" d="M84 80Q101 58 118 80H112Q101 67 90 80Z"/>'
+const postcards=[day,night,street,village,port]
 
 const $ = id => document.getElementById(id)
 function text(id, value) {
@@ -183,7 +191,7 @@ function radar(ctx, {frame, personal, map}, me) {
   dot(0,0,160,'#10182ed1')
   ctx.clip()
   // Scale the radar with the playable area and clamp distant markers.
-  const half=map?.halfExtent??18, range=24*half/18, radius=145
+  const half=map?.halfExtent??18, range=Math.min(38,24*half/18), radius=145
   ctx.save()
   ctx.rotate(Math.atan2(-x,-z))
   ctx.scale(radius/range,radius/range)
@@ -202,6 +210,12 @@ function radar(ctx, {frame, personal, map}, me) {
       else if(block.kind==='step')ctx.fillStyle='#b6dbe783'
       else if(block.kind==='wall')ctx.fillStyle='#0b152bca'
       else if(block.kind==='shop'||block.kind==='house')ctx.fillStyle='#7ca1d98c'
+    }
+    if(frame.stage===4) {
+      // Quays, then the roofs, then what crosses the water.
+      if(['deck','plank','step'].includes(block.kind))ctx.fillStyle='#e0b98a9c'
+      else if(block.h<=1)ctx.fillStyle='#cfd8d03d'
+      else ctx.fillStyle=block.h>4?'#d98f7390':'#c9d2dc55'
     }
     ctx.fillRect(block.x-block.w/2,block.z-block.d/2,block.w,block.d)
   }
@@ -307,9 +321,10 @@ function drawGame(state, ctx) {
   $('crosshair').classList.toggle('hit',p.hit>0)
   $('crosshair').style.setProperty('--spread',(p.focus ? 5 : 9)+Math.min(14,p.kick)+'px')
   show('kit',self.hp && !result)
-  text('gear',self.infected ? faction(self) : (p.slot+1)+'　'+gear[p.slot])
+  const model=p.model??p.slot, item=weapons[model], rack=racks[p.slot]
+  text('gear',self.infected ? faction(self) : (p.slot+1)+'　'+item.name+(rack.length>1?'　G '+(rack.indexOf(model)+1)+'/'+rack.length:''))
   show('kitProgress',!self.infected&&(p.swap||p.reload))
-  const rate=p.swap?1-p.swap/swapTicks:1-p.reload/loadout[p.slot].reload
+  const rate=p.swap?1-p.swap/swapTicks:1-p.reload/item.reload
   $('kitProgress').firstElementChild.style.transform='scaleX('+Math.max(0,rate)+')'
   text('ammo',self.infected ? '同化' : p.ammo)
   text('stock',self.infected ? '' : '/ '+p.reserve)

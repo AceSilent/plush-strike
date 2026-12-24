@@ -625,7 +625,10 @@ export function detailGear(index,parts){
     }
   }
   build(artist(parts[0]),artist(parts[1]));
-  // Remove orphaned collinear and reassigned vertices before GLB packing.
+  return tidy(parts);
+}
+// Remove orphaned collinear and reassigned vertices before GLB packing.
+function tidy(parts){
   for(const p of parts){
     const remap=new Int32Array(p.vertices.length/11).fill(-1);
     for(const i of p.indices)remap[i]=0;
@@ -643,3 +646,7 @@ export function detailGear(index,parts){
   }
   return parts;
 }
+
+// Shared with the newer models in arsenal.mjs.
+export {artist,tidy,tint,rim,rect,optic,rails,port,muzzle,grip,endCap,crown};
+export const palette={iron,blue,dark,steel,bright,shadow,rubber,poly,olive,sand,bronze,brass,walnut,wood,ivory,lens,bloom,red};

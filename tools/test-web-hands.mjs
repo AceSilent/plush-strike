@@ -31,7 +31,7 @@ try{
     setTimeout(()=>reject(Error('No room frame')),10000).unref();
   });
   socket.close();
-  browser=await chromium.launch({headless:true,channel:'msedge',args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  browser=await chromium.launch({headless:true,channel:process.env.ECHO_BROWSER||'msedge',args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const p=await browser.newPage({viewport:{width:1366,height:768}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));

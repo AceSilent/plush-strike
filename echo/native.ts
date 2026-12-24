@@ -1,9 +1,9 @@
 import {
   BOX, CYLINDER, SPHERE, SceneGraph, linear, buildLab, placePlatform, PLUSH_BIO_FEATURES_OFF,
-  orbitSpringArmTransform, type Scene, type Painter,
+  orbitSpringArmTransform, type Scene, type WindowScene, type Painter,
 } from '../.echo/sdk.ts';
 import { game as base, type View } from './game.ts';
-import { game as arena } from './bio.ts';
+import { openArena } from './bio.ts';
 import type { Input, World } from './kit.ts';
 import { desktop, type Put } from './presentation.ts';
 import { stages,selectedStage,matchArena } from './classic.ts';
@@ -11,6 +11,7 @@ import { finishView, portraitPose } from './finish-view.ts';
 import { moonGarden } from './moon-garden.ts';
 import { sunHorizon } from './sun-horizon.ts';
 import { streetDistrict } from './street-district.ts';
+import { firstId, harborLife } from './harbor-scene.ts';
 import { arenaModels, nativeArena } from './native-arena.ts';
 import { lightArena } from './native-light.ts';
 import { cast, models } from './native-dolls.ts';
@@ -19,10 +20,13 @@ import { drawHud } from './native-hud.ts';
 import { equipmentAssets, nearEquipment } from './native-props.ts';
 import { renderStereo, soundQueue } from './sound-mix.ts';
 import { wave } from './sound-bank.ts';
+import { botWeapon, weaponId } from './equipment.ts';
 
+// A fresh session opens on the largest map.
+const arena = openArena('harbor');
 const shapes = { cube: BOX, cylinder: CYLINDER, sphere: SPHERE };
-type Layout = 'sun' | 'moon' | 'street' | 'village' | 'lab' | 'court';
-const layout = (v: View): Layout => v.match ? v.match.stage === 0 ? 'sun' : v.match.stage === 3 ? 'village' : v.match.stage === 2 ? 'street' : 'moon' : v.kit?.desert ? 'court' : 'lab';
+type Layout = 'sun' | 'moon' | 'street' | 'village' | 'harbor' | 'lab' | 'court';
+const layout = (v: View): Layout => v.match ? v.match.stage === 0 ? 'sun' : v.match.stage === 4 ? 'harbor' : v.match.stage === 3 ? 'village' : v.match.stage === 2 ? 'street' : 'moon' : v.kit?.desert ? 'court' : 'lab';
 
 function stage(scene: Scene, v: View) {
   const name = layout(v);
@@ -49,7 +53,7 @@ function stage(scene: Scene, v: View) {
     if (id >= 30000 && id < 30005) return;
     if (moon && (glow===26 || (pose[0]===29 && pose[1]===25 && pose[2]===-58))) return;
     if (baked?.(id)) return;
-    const fixed = (id >= 29999 && id < 36800) || (id >= 26500 && id < 29500);
+    const fixed = (id >= 29999 && id < 36800) || (id >= 26500 && id < 29500) || id >= firstId;
     if (fixed && !first) return;
     const table = fixed ? scene.still(shapes[mesh]) : scene.moving(shapes[mesh]);
     const rgb = linear(color);
@@ -68,6 +72,7 @@ function stage(scene: Scene, v: View) {
     arms(view);
     const grips=actors(view, show && 'figures' in show ? show.figures : undefined);
     equipment(view,show,put,grips);
+    if (name === 'harbor') harborLife(put,view.tick);
     if (first) {
       if (name === 'street') streetDistrict(put);
       else if (name === 'sun') sunHorizon(put);
@@ -91,13 +96,13 @@ function stage(scene: Scene, v: View) {
     if (moon) scene.moving(SPHERE).add(
       {x:position.x+25,y:position.y+15.5,z:position.z-59}, {x:0,y:0,z:0,w:1},
       7.35,7.35,7.35,[.04,.057,.078],[4.6,5.1,6.3]);
-    scene.setCamera({projection:'perspective',position,target,fovY:finish?.fov ?? lens?.[6] ?? 52,near:.035,far:175});
+    scene.setCamera({projection:'perspective',position,target,fovY:finish?.fov ?? lens?.[6] ?? 52,near:.035,far:name==='harbor'?320:175});
     drawHud(scene,view,show);
     return {position, target};
   }};
 }
 
-function nativePainter(scene: Scene): Painter<View> {
+function nativePainter(scene: WindowScene): Painter<View> {
   let current: ReturnType<typeof stage> | undefined;
   let lastSeq = 0, previous = -1;
   const audio = scene.audio;
@@ -129,8 +134,8 @@ function nativePainter(scene: Scene): Painter<View> {
     if(v.match||cues.length){
       const m=v.match;
       const frame={tick:v.tick,stage:m?.stage??-1,round:m?.round??0,phase:m?.phase,left:m?.left,
-        sounds:m?.pursuit?m.sounds:undefined};
-      const listener={eye:position,dir:forward,watch:m?.watch??0,slot:v.kit?.slot??0,cues};
+        sounds:m?.pursuit?m.sounds?.map(s=>s.kind==='shot'&&s.from?{...s,slot:botWeapon(s.from,m.round)}:s):undefined};
+      const listener={eye:position,dir:forward,watch:m?.watch??0,slot:v.kit?weaponId(v.kit):0,cues};
       for(const p of mix(frame,listener,0,m?matchArena(m).blocks:[])){
         if(!audio.hasClip(p.key))audio.registerWav(p.key,wave(...renderStereo(p)));
         audio.playSfx(p.key,{position:p.position,gain:p.gain,priority:p.priority,
@@ -149,7 +154,7 @@ export const game = {
     heldActions: ['fire'],
     pointer: {...base.controls.pointer,lock:true},
     keys: {...base.controls.keys,actions:{...base.controls.keys.actions,MouseRight:'focus'}},
-    help:'WASD 移动 · 空格 跳 · Shift 冲刺 · V 视角 · Y 生化外观 · B 日轮古庭 · N 月岭庄园 · M 雾铃街 · H 寂静村',
+    help:'WASD 移动 · 空格 跳 · Shift 冲刺 · V 视角 · 1-6 换枪 · G 换型号 · Y 生化外观 · B 日轮古庭 · N 月岭庄园 · M 雾铃街 · H 寂静村 · L 风车港',
   },
   step(world: World, input: Input) {
     // Only a fresh live session needs the initial map choice. Keep loaded lab worlds intact.
@@ -166,7 +171,7 @@ export const game = {
     const m = v.match;
     return {tick:v.tick, stage:m.stage,map:stages[m.stage].name,round:m.round,phase:m.phase,remaining:m.left,
       blue:m.blue,red:m.red,players:m.members.length,infected:m.members.filter(p=>p.infected).length,
-      x:v.px,y:v.feetY,z:v.pz,hp:v.hp,first:v.lens?.first,slot:v.kit?.slot,focus:m.focus,watch:m.watch};
+      x:v.px,y:v.feetY,z:v.pz,hp:v.hp,first:v.lens?.first,slot:v.kit?.slot,model:v.kit?weaponId(v.kit):undefined,focus:m.focus,watch:m.watch};
   },
   entities(v: View) {
     return v.match ? v.match.members.filter(p=>p.hp>0).map(p=>({

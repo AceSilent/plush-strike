@@ -5,7 +5,7 @@ import manifest from '../.echo/native/assets/manifest.json';
 // original primitives until both the mesh and its list of replacement IDs exist.
 type Packed = { arena?: Record<string,string>; arenaIds?: Record<string,number[]>; villageWidth?: number };
 const pack: Packed = manifest as Packed;
-const names = ['courtyard', 'manor', 'street', 'village'];
+const names = ['courtyard', 'manor', 'street', 'village', 'harbor'];
 export const arenaModels = names.flatMap(name => {
   const asset = pack.arena?.[name];
   return asset && pack.arenaIds?.[name]?.length ? [asset] : [];

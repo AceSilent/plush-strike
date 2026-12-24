@@ -19,6 +19,7 @@ import {lookOf,useStudy} from '../online/roster.mjs';
 import {portraitLibrary} from './portrait-cast.js';
 import {fabricBatches} from './lint.js';
 import {flinch,yarnTint} from '../echo/fabric.ts';
+import {harborTown} from './harbor.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const up = new T.Vector3(0, 1, 0), tmp = new T.Vector3(), end = new T.Vector3();
@@ -168,6 +169,7 @@ function sky(night,village) {
 }
 
 function buildArena(data, stage) {
+  if(stage===4)return harborTown(data);
   const night = stage !== 0, village=stage===3;
   const parts=data.parts.slice();
   const decorate=[sunHorizon,moonGarden,streetDistrict][stage];
@@ -284,6 +286,7 @@ export async function createRenderer(canvas, mapData) {
       if (item.material) {
         resources.add(item.material);
         if (item.material.map) resources.add(item.material.map);
+        if (item.material.normalMap) resources.add(item.material.normalMap);
         if (item.material.bumpMap) resources.add(item.material.bumpMap);
       }
     });
@@ -350,23 +353,40 @@ export async function createRenderer(canvas, mapData) {
   sideLight.position.set(4,1.2,-2);
   rim.position.set(-2,3,-1);
   overlay.add(soft, rim, sideLight,cast.foreground);
-  for (const map of maps) own(map.root);
+  for (const map of maps) {
+    if(map.coast)resources.add(map);
+    else own(map.root);
+  }
   own(scene);
 
   let arena, previewSkin=0, previewBio, lobby = false, raf = 0, disposed = false, last = 0;
   let w = 0, h = 0, previousMode;
+  // The sun's frustum follows the camera on the large map. Whole texels keep
+  // the edges of the shadows from crawling while it moves.
+  const sunSide=new T.Vector3(),sunUp=new T.Vector3(),aim=new T.Vector3(),span=34;
+  function followSun(){
+    camera.getWorldDirection(aim);
+    aim.setY(0).normalize().multiplyScalar(span*.5).add(camera.position);aim.y=1;
+    sunSide.crossVectors(up,arena.sun).normalize();sunUp.crossVectors(arena.sun,sunSide);
+    const texel=2*span/key.shadow.mapSize.x;
+    for(const axis of [sunSide,sunUp]){const k=aim.dot(axis);aim.addScaledVector(axis,Math.round(k/texel)*texel-k);}
+    key.target.position.copy(aim);
+    key.position.copy(aim).addScaledVector(arena.sun,60);
+  }
   function stage(index) {
     const next = maps[index] ?? maps[0];
     if (next === arena) return;
     if (arena) scene.remove(arena.root);
     arena = next;
     scene.add(arena.root);
-    const { night, village } = arena;
+    const { night, village, coast=false } = arena;
+    if(coast)arena.load(renderer);
+    key.target.position.set(0,0,0);
     const street=arena===maps[2],manor=arena===maps[1];
     localLight.volume.value=arena.field;
     localLight.village.value=village;
     localLight.active.value=manor||village;
-    const reach=25*(arena.data.halfExtent??18)/18;
+    const reach=coast?span:25*(arena.data.halfExtent??18)/18;
     Object.assign(key.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach});
     key.shadow.camera.updateProjectionMatrix();
     scene.fog = village ? new T.FogExp2(0x293e61,.014) : street ? new T.FogExp2(0x454669,.025) :
@@ -385,6 +405,15 @@ export async function createRenderer(canvas, mapData) {
     sideLight.intensity=night?1.12:.63;
     sideLight.color.setHex(night?0xffac66:0x96bcff);
     soft.intensity=night?.82:1.45;
+    if(coast){
+      // Noon by the sea: a high neutral sun, blue shade and pale distance.
+      scene.fog=new T.Fog(0xb4daf2,64,300);
+      key.color.setHex(0xfff0d6);key.intensity=3.5;
+      skyLight.color.setHex(0xb9dcff);skyLight.groundColor.setHex(0xd8ccb2);skyLight.intensity=.62;
+      bounce.color.setHex(0xdcebff);bounce.intensity=.34;
+      renderer.toneMappingExposure=.92;
+      rim.color.copy(key.color);
+    }
   }
   function start(now) {
     arena.animate(now*.001);
@@ -407,7 +436,9 @@ export async function createRenderer(canvas, mapData) {
     if(lobby&&arena.village)portrait.position.set(3,1.82,.6);
     else portrait.position.set(-1,2,3);
     portrait.intensity = lobby ? (arena.night ? 1.88 : 1.3) : (arena.village ? .38 : arena.night ? .64 : .58);
-    scene.environmentIntensity = arena.village ? .15 : arena.night ? .21 : .25;
+    scene.environment=arena.environment??environment.texture;
+    scene.environmentIntensity = arena.coast ? .62 : arena.village ? .15 : arena.night ? .21 : .25;
+    camera.far=arena.coast?320:155;
     contact.mesh.count=0;
     pulse.mesh.count=stars.mesh.count=0;
     cast.hide();
@@ -420,6 +451,7 @@ export async function createRenderer(canvas, mapData) {
   function render(first) {
     camera.updateProjectionMatrix();
     arena.dome.position.copy(camera.position);
+    if(arena.coast)followSun();
     // Fixed shader light count. Let the nearest lights fade to zero before
     // assigning them to a different street, without compiling new programs.
     lightPool(arena.lamps,lights,camera.position);
@@ -435,8 +467,9 @@ export async function createRenderer(canvas, mapData) {
     if (!lobby || disposed) return;
     const dt = start(now), time = now * .001;
     const street=arena===maps[2], village=arena.village;
-    const x = village?7.6:street?0:arena.night ? 2.2 : 0;
-    const z = village?6.25:street?10:arena.night ? 10.3 : -3.9, y = arena.night ? 0 : 3;
+    const coast=!!arena.coast;
+    const x = coast?-1.5:village?7.6:street?0:arena.night ? 2.2 : 0;
+    const z = coast?9.5:village?6.25:street?10:arena.night ? 10.3 : -3.9, y = coast ? 1 : arena.night ? 0 : 3;
     const dx = .16 * Math.sin(time * .28);
     camera.fov = w < 751 ? 58 : 38;
     // Leave room below the character for the map selector.

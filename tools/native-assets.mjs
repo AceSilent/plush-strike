@@ -151,6 +151,7 @@ export async function buildNativeAssets(project, outputDir = join(project, '.ech
   if(existsSync(castDir)){
     const {equipmentModels}=await import('./native-equipment.mjs');
     const {combatPortrait}=await import('./sleeve-cuts.mjs');
+    const {softPortrait}=await import('./soft-cast.mjs');
     manifest.gear={};
     for(const model of await equipmentModels())await emit('gear',model);
     const catalog=JSON.parse(await readFile(join(castDir,'manifest.json'),'utf8'));
@@ -159,11 +160,12 @@ export async function buildNativeAssets(project, outputDir = join(project, '.ech
     for(const [id,item] of Object.entries(catalog)){
       assert.match(id,/^[a-z_]+$/);
       const source=await readFile(join(castDir,id+'.glb'));
-      const {bytes,stats}=combatPortrait(id,source,item);
+      // Check the source, remove the drawn gloves, then bind one soft skin.
+      const {bytes,stats}=await softPortrait(id,combatPortrait(id,source,item).bytes);
       const name='cast/'+id+'.glb';
       await writeFile(join(target,name),bytes);
       manifest.models.push(name);
-      manifest.files[name]=stats;
+      manifest.files[name]={...stats,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
     }
   }
   for await (const model of nativeArenas(root)) {

@@ -220,13 +220,15 @@ export async function* nativeArenas(project) {
   // The archival asset test exercises a clean copy of the first three factories.
   // Keep it independent of both village files.
   const village = existsSync(join(project,'echo/silent-village.ts'));
+  const town = existsSync(join(project,'echo/harbor.ts'));
   const bundled = await build({
     absWorkingDir:project, bundle:true, write:false, platform:'node',format:'esm',
     stdin:{resolveDir:project,contents:
       "export {bellStreet} from './echo/bell-street.ts'; export {sunCourt} from './echo/sun-court.ts'; export {moonHouse} from './echo/moon-house.ts';" +
-      (village ? "export {silentVillage} from './echo/silent-village.ts';" : '')},
+      (village ? "export {silentVillage} from './echo/silent-village.ts';" : '') +
+      (town ? "export {harbor} from './echo/harbor.ts';" : '')},
   });
-  const {sunCourt,moonHouse,bellStreet,silentVillage} = await import('data:text/javascript;base64,' +
+  const {sunCourt,moonHouse,bellStreet,silentVillage,harbor} = await import('data:text/javascript;base64,' +
     Buffer.from(bundled.outputFiles[0].contents).toString('base64'));
   yield await bake(sunCourt,false);
   yield await bake(moonHouse,true);
@@ -234,5 +236,9 @@ export async function* nativeArenas(project) {
   if (village) {
     const { villageSurfaces } = await import('./village-material.mjs');
     yield await bake(silentVillage,true,'village',await villageSurfaces(silentVillage));
+  }
+  if (town) {
+    const { harborMesh } = await import('./harbor-mesh.mjs');
+    yield await harborMesh(harbor);
   }
 }

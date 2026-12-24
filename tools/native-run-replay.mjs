@@ -90,6 +90,9 @@ const cases = {
   rooftops: routeTake(2).inputs.map(({live,...input},i)=>({...input,...(i===0?{bellStreet:true}:{}),ticks:1})),
   village: [{ ...idle, silentVillage:true, moveX:1, ticks:64 }, { ...idle,lookX:-291,lookY:-95,ticks:1 }],
   villageRoof: routeTake(3).inputs.map(({live,...input},i)=>({...input,...(!i?{silentVillage:true}:{}),ticks:1})),
+  // No map input: this is also the first thing a new session shows.
+  harbor: [{ ...idle, camera: true, ticks: 1 }, { ...idle, moveZ: -1, ticks: 90 }, { ...idle, slot2: true, nextModel: true, ticks: 60 }],
+  harborFight: [{ ...idle, harbor: true, ticks: 1230 }, { ...idle, moveX: 1, fire: true, ticks: 90 }],
   manor: [{ ...idle, moonHouse: true, camera: true, ticks: 120 }],
   ghoul: [{ ...idle, moonHouse: true, ticks: 1530 }],
   mother: [{ ...idle, ticks: 1260 }],
@@ -101,6 +104,11 @@ const cases = {
 // The live native bundle runs the guard patrol and earlier first drop.
 const matchTicks = 26381;
 if (process.argv.includes('--long')) cases.match = [{ ...idle, ticks: matchTicks }];
+// The host now opens on the harbour. Every older take names its own map, so
+// its recorded hash stays the one it always had.
+const maps = ['sunCourt','moonHouse','bellStreet','silentVillage','harbor'];
+for (const [id, values] of Object.entries(cases))
+  if (id !== 'harbor' && !maps.some(k => values[0][k])) values[0] = { ...values[0], sunCourt: true };
 const expected = { lab: { ticks: old.length, hash: '583c19e5' } };
 for (const [id, values] of Object.entries(cases)) {
   const inputs = readScript(game, values);
@@ -110,7 +118,7 @@ for (const [id, values] of Object.entries(cases)) {
   try {
     for (const [i, input] of inputs.entries()) {
       // Only the native host supplies the default live map. Verify it against explicit project rules.
-      game.step(w, i === 0 ? { ...input, live: true, sunCourt: input.moonHouse || input.bellStreet || input.silentVillage ? undefined : true } : input);
+      game.step(w, i === 0 ? { ...input, live: true, harbor: maps.some(k => input[k]) ? input.harbor : true } : input);
       if(id==='evolved'&&[1953,2046,2047].includes(w.tick)){
         const p=w.match.members[0];
         assert.equal(p.growth,w.tick===2047?2:1);
@@ -122,7 +130,7 @@ for (const [id, values] of Object.entries(cases)) {
       } else if (w.tick === (id === 'match' ? matchTicks - 43 : id==='evolved'?1960:17)) restored = game.load(game.saveText(game.save(w)));
     }
     assert.equal(w.tick, inputs.length);
-    assert.equal(w.match?.stage, values[0].silentVillage ? 3 : values[0].bellStreet ? 2 : values[0].moonHouse ? 1 : 0);
+    assert.equal(w.match?.stage, id === 'harbor' ? 4 : maps.findIndex(k => values[0][k]));
     if(id==='star'||id==='evolved'){
       const historical=game.create(caseSeed);
       try{

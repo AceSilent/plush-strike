@@ -259,7 +259,7 @@ test('clean project art builds byte-identical, self-contained native models', as
     'inspect-doll','comb','topstitch','garden','terrace','garden-flora','garden-surfaces']) {
     await cp(join(project,'tools',name+'.mjs'), join(fixture,'tools',name+'.mjs'));
   }
-  for (const name of ['sun-court','moon-house','bell-street']) {
+  for (const name of ['sun-court','moon-house','bell-street','stair-view','arena']) {
     await cp(join(project,'echo',name+'.ts'), join(fixture,'echo',name+'.ts'));
   }
   // Mirror only the math export of tools/echo.mjs in this temporary fixture.

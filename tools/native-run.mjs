@@ -12,7 +12,8 @@ const view = ['--size', '1280x720', '--dpi', '1'];
 const live = [{ moveX: 0, moveZ: 0, ticks: 15 }];
 const digest = buffer => createHash('sha256').update(buffer).digest('hex');
 const standalone = 'PlushStrike-Win64';
-const captured = { stdio: ['ignore', 'pipe', 'pipe'], timeout: 90000, maxBuffer: 8 * 1024 * 1024 };
+// A busy machine can need longer for a rendered replay. The default stays strict.
+const captured = { stdio: ['ignore', 'pipe', 'pipe'], timeout: Number(process.env.ECHO_RUN_TIMEOUT)||90000, maxBuffer: 8 * 1024 * 1024 };
 
 function run(exe, args, cwd, options = {}) {
   const task = spawnSync(exe, args, { cwd, stdio: 'inherit', encoding: 'utf8', ...options });
@@ -81,6 +82,9 @@ export async function nativeCommand({ project, engine, work, config, command, ex
     ts(join(project, 'echo/test-stair-view.ts'));
     ts(join(project, 'echo/test-contact.ts'));
     ts(join(project, 'echo/test-hand-pose.ts'));
+    ts(join(project, 'echo/test-arsenal.ts'));
+    ts(join(project, 'echo/test-cast-rig.ts'));
+    ts(join(project, 'echo/test-harbor.ts'));
     ts(join(project, 'tools/test-match-audio.mjs'));
     ts(join(project, 'tools/test-display.mjs'));
     ts(join(project, 'tools/test-standings.mjs'));
@@ -124,10 +128,11 @@ function verifyAssets(folder, manifest) {
   assert.deepEqual(manifest.models.filter(file => file.startsWith('dolls/')), [manifest.dolls.violet]);
   const cast = manifest.models.filter(file => file.startsWith('cast/'));
   const arsenal = manifest.models.filter(f => f.startsWith('gear/'));
-  assert.equal(arsenal.length,7,'Six hard-surface models and glove pair required');
+  assert.equal(arsenal.length,19,'Eighteen hard-surface models and glove pair required');
   for(const f of arsenal)assert.deepEqual(manifest.files[f].nodes.length,f.endsWith('mitts.glb')?4:2,f);
   assert.equal(cast.length,12,'Missing supplied portrait models');
-  for(const file of cast)assert.ok(manifest.files[file].nodes.length >= 6,file);
+  // One soft body each. The infected also carry two rigid claws for first person.
+  for(const file of cast)assert.equal(manifest.files[file].nodes[0].name,'doll',file);
   assert.deepEqual(Object.keys(manifest.files), manifest.models);
   assert.ok(Array.isArray(manifest.models) && manifest.models.length, 'No native models were exported');
   assert.equal(new Set(manifest.models).size, manifest.models.length, 'Duplicate model');
@@ -228,7 +233,7 @@ export async function validateBuild(ctx) {
       console.log('Native', id, result.tick, result.hash, result.adapter);
     }
     if (isolated) {
-      assert.equal(new Set([results.courtyard.png,results.manor.png,results.street.png,results.village.png]).size,4,'Two arenas rendered identically');
+      assert.equal(new Set([results.courtyard.png,results.manor.png,results.street.png,results.village.png,results.harbor.png]).size,5,'Two arenas rendered identically');
       // Run the village entry with no stage input and compare the normal H replay.
       const opening=readJson(join(scratch,'village.json'));
       delete opening[0].silentVillage;
@@ -248,7 +253,7 @@ export async function validateBuild(ctx) {
       }));
       writeJson(join(evidence, 'play.json'), play);
       assert.ok(play.ok && play.command === 'play' && play.framesShown > 0 && play.tick > 0, 'Window did not render');
-      assert.equal(play.stage, 0);
+      assert.equal(play.stage, 4);
       assert.equal(play.players, 12);
       console.log('Standalone Replay.cmd and Play.cmd passed in', scratch, 'presented', play.framesShown, 'frames');
     }

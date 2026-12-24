@@ -106,7 +106,7 @@ export function dollMotion(){
       [.046*lift-.058*jump-.042*heave,hem,.034*stride-.055*trail]
     ] as const;
     return {heading:body,pace,stride,lift,sway,air,glance,wave,nod,head,turn,heave,jump,land,hip,bend,
-      left,right,curls,rootSwing,trail};
+      left,right,curls,rootSwing,trail,phase,along,across,up,lead};
   };
 }
 

@@ -6,6 +6,7 @@ import {incoming} from './delivery.ts';
 import {advanceMatch,matchCamera,players,roundKit,matchArena,startMatch,readMatch,survival,isStage,
   type Actor,type Controller,type Match,type Panel,type Stage} from './classic.ts';
 import {game,type View} from './game.ts';
+import {botWeapon,weaponId} from './equipment.ts';
 import {readKit,type Input,type World} from './kit.ts';
 
 type Seat=Controller & {occupied:boolean;cues:string[]};
@@ -119,7 +120,9 @@ export class RoomGame{
         return {id,x,y,z,fx,fz,hp,maxHp,frags,tags,score,speed,step,flash,swing,change,dash,dead,mother,infected,
           grounded:p.grounded,vy:p.vy,growth:p.growth??0,bloom:p.bloom??0,
           slot:s.occupied?s.kit.slot:0,kick:s.occupied?s.kit.kick:0,
-          last:s.occupied?s.kit.last:0,swap:s.occupied?s.kit.swap:0,reload:s.occupied?s.kit.reload:0};
+          last:s.occupied?s.kit.last:0,swap:s.occupied?s.kit.swap:0,reload:s.occupied?s.kit.reload:0,
+          ...(s.occupied?s.kit.rack?{rack:{pick:[...s.kit.rack.pick],from:s.kit.rack.from}}:{}:{model:botWeapon(p.id,round)}),
+          ...(s.occupied&&weaponId(s.kit)===17?{ammo:[...s.kit.ammo]}:{})};
       })};
   }
   personal(id:number){
@@ -131,7 +134,7 @@ export class RoomGame{
     const {slot,last,reload,swap,kick,swayX,swayY}=kit;
     const fov=focus?(slot===3?28:48):first?67:59;
     return {eye,dir,first,focus,watch,ammo:kit.ammo[slot]!,reserve:kit.reserve[slot]!,slot,
-      last,reload,swap,kick,swayX,swayY,sprint:match.members[id]!.sprint,notice,hit:playerHit,cues:[...cues],fov};
+      model:weaponId(kit),last,reload,swap,kick,swayX,swayY,sprint:match.members[id]!.sprint,notice,hit:playerHit,cues:[...cues],fov};
   }
   hash(){return rules.hash(this.world);}
   save(){return rules.saveText(rules.save(this.world));}

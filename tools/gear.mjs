@@ -1,5 +1,6 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { detailGear } from './gear-detail.mjs';
+import { arsenalGear, arsenalSize } from './arsenal.mjs';
 import { join } from 'node:path';
 
 // Offline importer for the six unmodified Quaternius OBJ files. Only handles
@@ -81,9 +82,9 @@ function convert([name, seed, scale, height], index) {
 
 // Archive exports keep their original import. Live renderers share the
 // same hard-surface art, contact coordinates and two animation tracks.
+export const liveCount=models.length+arsenalSize;
 export function liveGear(index) {
-  const {parts}=convert(models[index],index);
-  const result=detailGear(index,parts);
+  const result=index<models.length?detailGear(index,convert(models[index],index).parts):arsenalGear(index-models.length);
   for(const p of result){
     if(!p.indices.length || p.indices.length%3 || p.vertices.length%11 || !p.vertices.every(Number.isFinite) ||
        !p.indices.every(i=>Number.isInteger(i)&&i>=0&&i<p.vertices.length/11))throw Error('Bad gear surface '+index);
@@ -93,5 +94,6 @@ export function liveGear(index) {
 export function buildGear(data,live=false) {
   const dest = join(data, 'Gear');
   mkdirSync(dest, { recursive: true });
-  models.forEach((model, i) => writeFileSync(join(dest, i + '.json'), JSON.stringify(live?liveGear(i):convert(model, i))));
+  for (let i = 0; i < (live ? liveCount : models.length); i++)
+    writeFileSync(join(dest, i + '.json'), JSON.stringify(live ? liveGear(i) : convert(models[i], i)));
 }

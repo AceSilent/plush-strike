@@ -5,6 +5,9 @@ export type Spot={x:number;y:number;z:number};
 export type Block={x:number;z:number;w:number;d:number;h:number;bottom?:number};
 export type Arena={
   name:string; blocks:Block[]; flights?:Flight[]; spawns:Spot[]; holds:Spot[]; drops:Spot[];
+  /** Large maps list their holds district by district, this many in each. The
+   *  computer players man one district per round and fall back within it. */
+  district?:number;
   draw:(put:Put)=>void; daylight:number[]; sconces?:number[]; halfExtent?:number;
 };
 export type Walker=Spot & {vy:number; grounded:boolean};
@@ -26,14 +29,25 @@ export class Field {
   private bins:Block[][]=[];
   private layers:number[][]=[];
   private walkable=new Set<number>();
+  private first:Int32Array;
+  private links:Int32Array;
+  private parents:Int32Array;
+  private queue:Int32Array;
   constructor(readonly arena:Arena){
     const half=this.halfExtent=arena.halfExtent??defaultHalfExtent;
     if(!Number.isInteger(half/pitch)||half<2||half>128)throw new RangeError('Arena extent must align to the half-metre grid');
     const cells=this.cells=2*half/pitch,limit=this.limit=half-radius;
+    // Visit each block's own cells. Every bin keeps the authored block order.
+    const reach=radius+.251,near=(v:number)=>Math.min(cells-1,Math.max(0,Math.floor((v+half)/pitch)));
+    this.bins=Array.from({length:cells*cells},()=>[]);
+    for(const b of arena.blocks){
+      const x1=near(b.x+b.w*.5+reach),z1=near(b.z+b.d*.5+reach);
+      for(let z=near(b.z-b.d*.5-reach);z<=z1;z++)for(let x=near(b.x-b.w*.5-reach);x<=x1;x++)
+        if(overlap(b,(x+.5)*pitch-half,(z+.5)*pitch-half,reach))this.bins[x+z*cells]!.push(b);
+    }
     for(let z=0;z<cells;z++) for(let x=0;x<cells;x++){
       const px=(x+.5)*pitch-half,pz=(z+.5)*pitch-half;
-      const around=arena.blocks.filter(b=>overlap(b,px,pz,radius+.251));
-      this.bins.push(around);
+      const around=this.bins[x+z*cells]!;
       const ids:number[]=[];
       this.layers.push(ids);
       if(Math.abs(px)>limit || Math.abs(pz)>limit)continue;
@@ -59,6 +73,13 @@ export class Field {
         }
       }
     }
+    // The search walks these flat copies of the edges in the same order.
+    this.first=new Int32Array(this.nodes.length+1);
+    for(const n of this.nodes)this.first[n.id+1]=this.first[n.id]!+n.edges.length;
+    this.links=new Int32Array(this.first[this.nodes.length]!);
+    for(const n of this.nodes)this.links.set(n.edges,this.first[n.id]!);
+    this.parents=new Int32Array(this.nodes.length);
+    this.queue=new Int32Array(this.nodes.length);
     // Optional links only enter isolated stepping stones. This keeps the
     // normal routes on the stairs and gives a pursuer a way onto a perch.
     const start=arena.spawns[0]?this.node(arena.spawns[0]):-1;
@@ -158,19 +179,27 @@ export class Field {
     const start=this.node(a),goal=this.node(b);
     if(start<0||goal<0)return [];
     const jumps=canLeap&&!this.walkable.has(goal);
-    const parents=new Int32Array(this.nodes.length).fill(-1),queue=[start];
-    parents[start]=start;
-    let near=start,best=Infinity;
-    for(let i=0;i<queue.length;i++){
-      const id=queue[i]!,n=this.nodes[id]!;
+    const {first,links,parents,queue}=this;
+    parents.fill(-1);
+    parents[start]=start;queue[0]=start;
+    let count=1,near=-1;
+    for(let i=0;i<count;i++){
+      const id=queue[i]!;
       if(id===goal){near=id;break;}
-      const cost=dist2(n,b)+(b.y-n.y)**2;
-      if(cost<best){best=cost;near=id;}
-      for(const adj of n.edges)if(parents[adj]===-1){
-        parents[adj]=id;queue.push(adj);
+      for(let k=first[id]!,end=first[id+1]!;k<end;k++){
+        const adj=links[k]!;
+        if(parents[adj]===-1){parents[adj]=id;queue[count++]=adj;}
       }
-      if(jumps&&n.leaps)for(const adj of n.leaps)if(parents[adj]===-1){
-        parents[adj]=id;queue.push(adj);
+      const leaps=jumps?this.nodes[id]!.leaps:undefined;
+      if(leaps)for(const adj of leaps)if(parents[adj]===-1){
+        parents[adj]=id;queue[count++]=adj;
+      }
+    }
+    if(near<0){
+      let best=Infinity;
+      for(let i=0;i<count;i++){
+        const n=this.nodes[queue[i]!]!,cost=dist2(n,b)+(b.y-n.y)**2;
+        if(cost<best){best=cost;near=n.id;}
       }
     }
     const route:number[]=[];

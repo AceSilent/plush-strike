@@ -7,7 +7,7 @@ import {wireSkin,validSkin,validBio} from './roster.mjs';
 const capacity=12;
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const neutral=()=>({live:true,moveX:0,moveZ:0,lookX:0,lookY:0,zoom:0});
-const actions=['fire','jump','dash','last','focus','camera','reload','slot1','slot2','slot3','slot4','slot5','slot6'];
+const actions=['fire','jump','dash','last','focus','camera','reload','slot1','slot2','slot3','slot4','slot5','slot6','nextModel'];
 const validInt=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const bound=(n,limit)=>Number.isFinite(n)?Math.max(-limit,Math.min(limit,n)):0;
 const cleanName=value=>typeof value==='string'?[...value.normalize('NFC').replace(/[^\p{L}\p{N} _-]/gu,'').trim()].slice(0,12).join(''):'';

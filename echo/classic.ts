@@ -2,7 +2,7 @@ import {noticeDistance,turnDelay} from './opening.ts';
 import type {Star} from './stardust.ts';
 import {bonus,bloomTicks,collect,grow,life,shed} from './evolution.ts';
 import {cameraRotation,math,pushCue,rng,rotateAngles,type PlushBioView} from '../.echo/sdk.ts';
-import {fieldFor,dist2,radius,type Field,type Spot} from './arena.ts';
+import {fieldFor,dist2,radius,type Arena,type Field,type Spot} from './arena.ts';
 import {stairY,stairReach} from './stair-view.ts';
 import {fabricTicks,soundWindow,readContacts,type Contact} from './contact.ts';
 import {bioModels} from './bio-looks.ts';
@@ -10,19 +10,21 @@ import {sunCourt} from './sun-court.ts';
 import {bellStreet} from './bell-street.ts';
 import {moonHouse} from './moon-house.ts';
 import {silentVillage,village36} from './silent-village.ts';
+import {harbor} from './harbor.ts';
 import {firstArrival,interval} from './delivery.ts';
-import {createKit,loadout,updateKit,type Input,type Kit,type World} from './kit.ts';
+import {createKit,refill,updateKit,type Input,type Kit,type World} from './kit.ts';
+import {copyRack,createRack,slots,weaponId,weaponIn,weapons} from './equipment.ts';
 import type {View} from './game.ts';
 
 // Stage IDs are saved and sent over the wire. Append new stages to retain
 // existing recordings and preserve the priority of earlier map shortcuts.
-export const stages=[sunCourt,moonHouse,bellStreet,silentVillage] as const;
-export type Stage=0|1|2|3;
+export const stages=[sunCourt,moonHouse,bellStreet,silentVillage,harbor] as const;
+export type Stage=0|1|2|3|4;
 export function isStage(value:unknown):value is Stage{
   return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<stages.length;
 }
 export function selectedStage(input:Input):Stage|undefined{
-  return input.silentVillage?3:input.bellStreet?2:input.moonHouse?1:input.sunCourt?0:undefined;
+  return input.harbor?4:input.silentVillage?3:input.bellStreet?2:input.moonHouse?1:input.sunCourt?0:undefined;
 }
 export const players=12, rounds=9, preparation=20*60, survival=160*60, breakTicks=6*60;
 // The two previous layouts are only for replaying historical matches in tests.
@@ -34,6 +36,12 @@ const positions=new Map([...stages,village36].map(a=>[a,a.holds.map(h=>[
   {x:h.x+.8,y:h.y,z:h.z-.46},
   {x:h.x,y:h.y,z:h.z+.92},
 ])]));
+// Guards need the crossfire of the next hold. On a small map that covers all
+// of them. A town is too wide, so each round is fought over one district.
+const muster=(a:Arena,id:number,offset:number)=>{
+  const n=a.district??a.holds.length;
+  return offset-offset%n+(id+offset)%n;
+};
 type Phase='prepare'|'fight'|'result'|'end';
 const root={yawW:1,yawY:0,pitchX:-.031};
 const at=(a:Spot,h:number):Spot=>({x:a.x,y:a.y+h,z:a.z});
@@ -63,7 +71,7 @@ function initial(stage:Stage,modern=true,staggered=modern,corners=staggered,expa
     ...(staggered?{opening:'staggered' as const}:{}),
     ...(corners?{pursuit:'corners' as const}:{}),
     members:a.spawns.map((p,i):Actor=>{
-      const member:Actor=participant(p,i,i%a.holds.length);
+      const member:Actor=participant(p,i,muster(a,i,0));
       if(modern){member.growth=0;member.bloom=0;}
       return member;
     }),aim:{...root},
@@ -81,9 +89,11 @@ function cue(w:World,c:Controller,kind:Parameters<typeof pushCue>[1],at:Spot){
   c.cues?.push(kind);
 }
 export function roundKit(old?:Kit){
-  const kit=createKit();
+  const kit:Kit=createKit();
   kit.first=old?.first??true;
   if(old){kit.slot=old.slot;kit.last=old.last;}
+  // The chosen models carry over. Every magazine starts the round full.
+  if(old?.rack){kit.rack={...createRack(),pick:[...old.rack.pick]};refill(kit);}
   return kit;
 }
 
@@ -103,7 +113,7 @@ export function startMatch(w:World,stage:Stage,previous?:Match,modern=!previous|
   // Spread the squad across multiple accessible perches each round.
   const offset=Math.floor(rng.nextRandom(w)*a.holds.length);
   m.nextDrop=Math.floor(rng.nextRandom(w)*a.drops.length);
-  for(const p of m.members)p.goal=(p.id+offset)%a.holds.length;
+  for(const p of m.members)p.goal=muster(a,p.id,offset);
   w.match=m;
   w.kit=roundKit(w.kit);
   w.cues=[];
@@ -176,9 +186,9 @@ export function matchCamera(m:Match,k:Kit,f:Field,panel:Panel=m,id=0){
   if(reach<.28)return {eye:head,dir,q,first:true};
   return {eye:math.add(head,math.scale(offset,reach)),dir,q,first:false};
 }
-// Distinct arcade response for all six slots. Team shots use the same
-// world occlusion and hit events as the local player's pulse.
-const impact=[116,77,392,610,158,183] as const;
+// Each model has a distinct arcade response (equipment.ts). Team shots use
+// the same world occlusion and hit events as the local player's pulse.
+// Contacts carry the weapon ID. For the six original models it is the slot.
 function shot(w:World,m:Match,a:Actor,slot:number){
   if(!m.pursuit||w.legacyContact)return;
   (m.fx??=[]).push({tick:w.tick,kind:'shot',from:a.id,to:-1,slot,strong:false,
@@ -191,7 +201,7 @@ function tag(w:World,m:Match,seats:Seats,a:Actor,b:Actor,power:number,point?:Spo
   let shove=(source ? 1 : .52)*Math.min(4.4,1.2+power/120);
   const span=Math.max(.01,Math.sqrt(dist2(a,b)));
   if(m.pursuit&&!w.legacyContact){
-    const slot=source?.kit.slot??0,strong=!!source&&power>=300;
+    const slot=source?weaponId(source.kit):0,strong=!!source&&power>=300;
     // Isolated player hits have a distinct first step. Sustained hits and
     // simultaneous teammates cannot compound this into a permanent stun.
     const repeat=m.fx?.some(e=>e.to===b.id&&seats[e.from]&&w.tick-e.tick<12);
@@ -223,14 +233,15 @@ function pulse(w:World,m:Match,seats:Seats,me:Actor,f:Field){
   const c=seats[me.id]!,k=c.kit;
   const {eye,dir}=matchCamera(m,k,f,c.panel,me.id);
   w.facts.shots++;cue(w,c,'shot',at(me,1.35));
-  shot(w,m,me,k.slot);
+  shot(w,m,me,weaponId(k));
+  const item=weaponIn(k);
   const stop=f.clip(eye,dir,52);
   let closest=stop,chosen:Actor|undefined,pivot=0;
   for(const a of m.members){
     if(!a.infected||!a.hp||a.shield)continue;
     for(const h of [.53,1.24]){
       const v=delta(at(a,h),eye),l=math.dot(v,dir);
-      const r=(a.mother?.57:.51)+(k.slot===2 ? .17 : .018);
+      const r=(a.mother?.57:.51)+item.spread;
       const disc=r*r-math.dot(v,v)+l*l;
       if(disc<0||l<0)continue;
       const depth=Math.max(0,l-Math.sqrt(disc));
@@ -240,7 +251,7 @@ function pulse(w:World,m:Match,seats:Seats,me:Actor,f:Field){
       closest=depth;chosen=a;pivot=h;
     }
   }
-  if(chosen)tag(w,m,seats,me,chosen,impact[k.slot]!,math.add(eye,math.scale(dir,closest)),pivot);
+  if(chosen)tag(w,m,seats,me,chosen,item.impact,math.add(eye,math.scale(dir,closest)),pivot);
 }
 function visible(f:Field,p:Spot,q:Spot){
   const eye=at(p,1.32);
@@ -419,12 +430,14 @@ function bot(w:World,m:Match,seats:Seats,p:Actor,f:Field,formation:Formation,sea
   const enemy=p.target===-1?undefined:m.members[p.target];
   const d=enemy?between(p,enemy):Infinity;
   const chasing=!!enemy && p.infected;
-  const spread=formation!=='legacy' && !p.infected;
+  const spread=formation!=='legacy' && !p.infected,group=a.district??a.holds.length;
   let goal=chasing ? enemy! : a.holds[p.goal]!;
   if(!p.infected && enemy && d<4.65 && !p.away){
     p.away=184;
     let score=-Infinity;
+    const first=p.goal-p.goal%group;
     for(const [i,h] of a.holds.entries()){
+      if(i<first||i>=first+group)continue;
       if(spread && m.members.filter(q=>q!==p&&!q.infected&&q.goal===i).length>=3)continue;
       const value=between(h,enemy)-.43*between(h,p);
       if(value>score){score=value;p.goal=i;goal=h;}
@@ -433,7 +446,7 @@ function bot(w:World,m:Match,seats:Seats,p:Actor,f:Field,formation:Formation,sea
   }
   // Pick a new hold by its centre, then path all the way to this seat's
   // corner. Keep that target through the outbreak until the bot moves on.
-  if(spread)goal=search??guardPosition(m,p,a.holds.length);
+  if(spread)goal=search??guardPosition(m,p,group);
   const arrive=between(p,goal);
   const direct=arrive<.76 || (chasing && d<5 && Math.abs(goal.y-p.y)<1.1 && f.canWalk(p,goal));
   if(direct){p.repath=0;p.path.length=0;}
@@ -548,12 +561,12 @@ function supplies(w:World,m:Match,seats:Seats,f:Field,early=false){
     if(p.infected||between(p,f.arena.drops[m.drop]!)>1.16)continue;
     const c=seats[p.id];
     if(c){
-      if(early&&c.kit.reserve.every((n,i)=>n===loadout[i]!.size*4)
-        &&c.kit.ammo.every((n,i)=>n===loadout[i]!.size))continue;
-      c.kit.reserve=loadout.map(t=>4*t.size);
-      if(early){
-        c.kit.ammo=loadout.map(t=>t.size);
-        c.kit.reload=0;
+      if(early&&slots.every((_,i)=>c.kit.reserve[i]===weaponIn(c.kit,i).size*4&&c.kit.ammo[i]===weaponIn(c.kit,i).size)
+        &&(!c.kit.rack||weapons.every((t,i)=>c.kit.rack!.ammo[i]===t.size&&c.kit.rack!.reserve[i]===4*t.size)))continue;
+      if(early)refill(c.kit);
+      else{
+        c.kit.reserve=slots.map((_,i)=>4*weaponIn(c.kit,i).size);
+        if(c.kit.rack)c.kit.rack.reserve=weapons.map(t=>4*t.size);
       }
       cue(w,c,'alert',p);notice(c.panel,'补给完成  ·  储备已满');
     }else{
@@ -624,7 +637,7 @@ export function matchView(v:PlushBioView,m:Match,k:Kit):View{
   return {...v,px:p.x,py:p.y+.87,pz:p.z,feetY:p.y,speed:p.speed,dashing:p.dash>0,
     facing:{x:p.fx,y:0,z:p.fz},hp:p.hp,maxHp:p.maxHp,infection:p.infected?100:0,mutants:[],spores:[],
     wave:{index:m.round,total:rounds,phase:'fight',alive:m.members.filter(p=>p.infected&&p.hp).length,timer:m.left},
-    kit:{...k,ammo:[...k.ammo],cooldown:[...k.cooldown],reserve:[...k.reserve]},lens,
+    kit:{...k,ammo:[...k.ammo],cooldown:[...k.cooldown],reserve:[...k.reserve],...(k.rack?{rack:copyRack(k.rack)}:{})},lens,
     match:{...m,...(m.fx?{fx:m.fx.map(e=>({...e}))}:{}),sounds:soundWindow(m.fx,v.tick),
       ...(m.stars?{stars:m.stars.map(s=>({...s}))}:{}),aim:{...m.aim},members,events:m.events.map(e=>({...e}))}};
 }
@@ -655,7 +668,7 @@ export function readMatch(data:unknown):Match{
     }
   };
   const index=(x:number,n:number)=>Number.isSafeInteger(x)&&x>=0&&x<n;
-  const fx='fx' in raw?readContacts(raw.fx,players,loadout.length):undefined;
+  const fx='fx' in raw?readContacts(raw.fx,players,weapons.length):undefined;
   if(fx&&!corners)fail();
   if('bio' in raw&&!index(raw.bio as number,bioModels.length))fail();
   valid(raw,{...sample,...(fx?{fx}:{}),...('bio' in raw?{bio:0}:{})});

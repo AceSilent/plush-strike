@@ -1,5 +1,21 @@
 # 毛绒反击 · Plush Strike（生化模式）
 
+## 风车港 · 96 米新地图、18 把枪、软布偶动作
+
+[广场](docs/quality/harbor/square.jpg) · [俯视](docs/quality/harbor/air.jpg) · [风车山](docs/quality/harbor/mill.jpg) · [货船](docs/quality/harbor/ship.jpg) · [实战](docs/quality/harbor/fight.jpg) · [人类角色](docs/quality/harbor/humans.jpg) · [生化角色](docs/quality/harbor/infected.jpg) · [新枪](docs/quality/harbor/guns.jpg)
+
+**地图**　第五张实战图「风车港」边长 96 米，可行走面积约 6,400 平方米。原生版默认进入，在其他地图按 L 切换，网页版在大厅或房间选择。区域有喷泉广场、两层市场、风车山、咖啡馆屋顶、教堂平台、仓库、货船、码头、沙滩和灯塔，运河上有三座桥，河床可以走。布局在 [echo/harbor.ts](echo/harbor.ts)，外观在 [echo/harbor-scene.ts](echo/harbor-scene.ts)，原生和网页共用 [web/harbor-mesh.js](web/harbor-mesh.js) 生成网格与贴图。
+
+据点按街区分为广场、风车和教堂三组，每组 4 个。AI 每回合守其中一组，每个据点 3 人，后撤也只在本组内。地图的 `district` 字段记录每组据点数，老地图没有这个字段，规则不变。
+
+**枪械**　六个槽位各有 3 把枪，共 18 把。按 G 在当前槽位内换枪，弹药区右上角的短条显示是第几把。新增 12 把：山猫、沙丘、蜂巢、圆鼓、铁砧、双响、长鲸、游隼、风暴、旋风、金鹰、左轮，弹匣、射速、伤害和散布各不相同。参数在 [echo/equipment.ts](echo/equipment.ts)，网格在 [tools/arsenal.mjs](tools/arsenal.mjs)。所选型号和各自弹药计入存档与哈希。
+
+**角色与动作**　12 套造型重新做了头发、布料、缝线和侧背面贴图，五套生化造型加了爪子。原来的六段硬连接换成 18 根骨骼的蒙皮，肘、膝、腰和裙摆会弯曲。骨骼与权重见 [tools/soft-cast.mjs](tools/soft-cast.mjs) 和 [echo/cast-rig.ts](echo/cast-rig.ts)。
+
+**测试**　新增 [test-harbor](echo/test-harbor.ts)、[test-arsenal](echo/test-arsenal.ts)、[test-cast-rig](echo/test-cast-rig.ts)，已接入 `npm run echo:check`。网页测试默认用 Edge，设 `ECHO_BROWSER=chrome` 改用 Chrome。机器繁忙时可用 `ECHO_RUN_TIMEOUT`（毫秒）放宽单次原生回放的 90 秒上限。
+
+**胜率**　种子 1 到 12、每个种子 9 局、12 席全由 AI 控制时，风车港人类胜 36 / 108。同样条件下日轮古庭 54、月岭庄园 55、雾铃街 57、寂静村 5。真人对局的胜率还没测。
+
 ## 云悠悠 · 立绘与实机
 
 [立绘、上一版与新版对照](docs/yun-revision/index.html) · [12 秒实机回放](docs/yun-revision/yun.mp4) · [全身对照](docs/yun-revision/height.jpg)
@@ -32,7 +48,7 @@
 
 历史资料 · [36 米版回放与截图](docs/quality/legacy-index.html) · [原实机与俯视对照](docs/silent-village/index.html) · [8 秒连跳](docs/silent-village/walk.mp4) · [参考图](docs/silent-village/reference.jpg) · [旧灰盒试走](docs/quality/scale-walk.html) · [旧灰盒守点对比](docs/quality/village-layout.html)
 
-[西侧楼梯同路线对比](docs/stair-review/stairs.mp4)使用种子 2，左侧为调整前的网页回放，右侧为调整后。第 9 秒起可对比第三人称抬头下楼。四张地图的[楼梯测试](echo/test-stair-view.ts)分别检查实际落脚高度、画面位移和往返通行。房间的 `frame()` 返回显示位置，检查台阶或跳点落地时使用 `frame('collision')`。
+[西侧楼梯同路线对比](docs/stair-review/stairs.mp4)使用种子 2，左侧为调整前的网页回放，右侧为调整后。第 9 秒起可对比第三人称抬头下楼。五张地图的[楼梯测试](echo/test-stair-view.ts)分别检查实际落脚高度、画面位移和往返通行。房间的 `frame()` 返回显示位置，检查台阶或跳点落地时使用 `frame('collision')`。
 
 第四张实战图从上传的斜俯视图改编。原生版启动 `PlayVillage.cmd` 或按 H，网页版在大厅或房间选「寂静村」。玩家可以沿中央折返梯登顶，从街面经矮台连续跳上半层，也能从临街高台跨巷切到中央楼。东边的长廊有一道可跳过的断口，后街分为桥面和下方通道。
 
@@ -50,7 +66,7 @@
 
 ## Echo 3.0 原生客户端
 
-从本目录执行 `npm run echo:dev`。单击游戏画面捕获鼠标，第一次点击仅用于进入。默认进入「日轮古庭」，按 N 切到「月岭庄园」，按 M 进「雾铃街」，按 H 进「寂静村」，B 返回古庭。WASD 移动，鼠标转向，V 切换视角，准备期按 Y 切换生化外观。按 Esc 或切出窗口释放鼠标，单击重新进入，鼠标已释放时按 Esc 退出。当前原生包使用本地 12 人规则，联机测试另行运行。
+从本目录执行 `npm run echo:dev`。单击游戏画面捕获鼠标，第一次点击仅用于进入。默认进入「风车港」，按 B 切到「日轮古庭」，按 N 进「月岭庄园」，按 M 进「雾铃街」，按 H 进「寂静村」，按 L 返回风车港。WASD 移动，鼠标转向，数字键换槽位，G 换同类枪，V 切换视角，准备期按 Y 切换生化外观。按 Esc 或切出窗口释放鼠标，单击重新进入，鼠标已释放时按 Esc 退出。当前原生包使用本地 12 人规则，联机测试另行运行。
 
 **直接试玩**　复制整个 `.echo/native/PlushStrike-Win64/`，在 Windows 上双击 `Play.cmd`。运行使用内置 V8、Rapier 和 wgpu，无需安装 Node、UE、Three.js 或浏览器。运行 `Replay.cmd` 会重放固定输入，在包内写入 `demo.png`。这是开发包，尚未在第二台机器上验证。
 
@@ -60,17 +76,17 @@
 | --- | --- |
 | `npm run echo:dev` 或 `npm run echo:native` | 重新生成素材和游戏脚本，启动原生窗口 |
 | `npm run echo:models` | 从六张选定的 PNG 重建 12 套模型，校验几何与贴图，再生成离线转台 |
-| `npm run echo:assets` | 生成实战角色、历史试装、4 个实战场景、2 个评审场景及哈希清单 |
+| `npm run echo:assets` | 生成实战角色、历史试装、5 个实战场景、2 个评审场景及哈希清单 |
 | `npm run echo:models:shots` | 在原生客户端已配置后用同一批模型拍摄十二张独立棚拍图 |
 | `node --test tools/test-native-assets.mjs` | 对照当前清单与离线历史模型，检查导出内容、哈希和形变 |
 | `node --test tools/test-web-cast.mjs` | 测试角色映射、阵营切换和感染后的第一人称造型 |
 | `npm run echo:shot` | 复用已生成素材，重打脚本，输出 `.echo/native/preview.png`。可追加 `-- --inputs 文件 --out 图片` |
-| `npm run echo:check` | 检查类型、游戏、房间和存档，对照实验室金标及四张实战地图的 Node 和原生回放 |
+| `npm run echo:check` | 检查类型、游戏、房间和存档，对照实验室金标及五张实战地图的 Node 和原生回放 |
 | `npm run echo:verify` | 增加临时目录隔离、桌面窗口 30 帧、离屏回放和画面检查。证据见 `.echo/native/evidence/` |
 | `npm run echo:package` | 完成验证并生成独立目录。已有包保留在带 `.previous-` 前缀的备份目录 |
 | `npm run echo:package -- --offscreen` | 无窗口打包，执行独立目录回放、截图和一致性测试，跳过前台窗口测试 |
 
-原生入口为 [echo/native.ts](echo/native.ts)，共享规则见 [echo/game.ts](echo/game.ts)。四张实战地图的几何由游戏的场景定义生成。花园和露台 GLB 用于评审。原始实验室回放单独验证种子 7 的 1,165 步与终态 `583c19e5`，不会进入原生发包地图列表。原生开发命令不要求旧 `.echo` 数据，UE 参考包和玩家存档保留原目录。
+原生入口为 [echo/native.ts](echo/native.ts)，共享规则见 [echo/game.ts](echo/game.ts)。五张实战地图的几何由游戏的场景定义生成。花园和露台 GLB 用于评审。原始实验室回放单独验证种子 7 的 1,165 步与终态 `583c19e5`，不会进入原生发包地图列表。原生开发命令不要求旧 `.echo` 数据，UE 参考包和玩家存档保留原目录。
 
 ### 历史画面与路线
 

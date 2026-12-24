@@ -1,10 +1,11 @@
 import {math,type Scene,type SceneGraph,type Entity} from '../.echo/sdk.ts';
 import type {View} from './game.ts';
 import type {Put,desktop} from './presentation.ts';
-import {carry,eyePose,type EquipmentState} from './hand-pose.ts';
+import {carry,eyePose,holds,modelOf,type EquipmentState} from './hand-pose.ts';
+import {weapons} from './equipment.ts';
 
 const path=(i:number)=>'gear/kit'+i+'.glb';
-export const equipmentAssets=[...Array.from({length:6},(_,i)=>path(i)),'gear/mitts.glb'];
+export const equipmentAssets=[...weapons.map((_,i)=>path(i)),'gear/mitts.glb'];
 const even=(n:number)=>({x:n,y:n,z:n});
 const zero=even(0),one=even(1);
 type Pose={at:typeof zero;q:typeof math.IDENTITY;factor:number};
@@ -21,10 +22,16 @@ function holder(graph:SceneGraph,parent:Entity|null,first:boolean){
  const bounce=first?graph.create():undefined;
  if(bounce!==undefined)graph.Light.set(bounce,{kind:'point',color:0xffdfbc,intensity:.081,range:.282});
  const mitts=[graph.create(root),graph.create(root)];
- let last=-1;
+ let last=-1,rate=0,angle=0;
  for(const [node,entity] of mitts.entries())graph.MeshRenderer.set(entity,{asset:'gear/mitts.glb',node:first?node:node+2});
  return {
-  set(index:number,pose:Pose,travel:V){
+  /** Barrel cluster angle. It spins up with the trigger and coasts down after it. */
+  rotor(kick=0){
+    rate+=((kick>0?.62:0)-rate)*(kick>0?.16:.045);
+    if(rate<.002)rate=0;
+    return angle=(angle+rate)%(2*Math.PI);
+  },
+  set(index:number,pose:Pose,travel:V,turn:typeof math.IDENTITY=math.IDENTITY){
     if(index!==last){
       const asset=path(index);
       graph.MeshRenderer.set(receiver,{asset,node:0});
@@ -32,7 +39,7 @@ function holder(graph:SceneGraph,parent:Entity|null,first:boolean){
       last=index;
     }
     graph.setTransform(root,pose.at,pose.q,even(pose.factor));
-    graph.setTransform(action,travel,math.IDENTITY,one);
+    graph.setTransform(action,travel,turn,one);
   },
   bounce(at:V){if(bounce!==undefined)graph.setTransform(bounce,at,math.IDENTITY,one);},
   hands(p:ReturnType<typeof eyePose>|ReturnType<typeof carry>['gloves']){
@@ -50,8 +57,8 @@ export function shoulderMount(graph:SceneGraph,body:Entity,key:string,left:V,rig
  const prop=holder(graph,body,false);
  return {
   draw(state:EquipmentState,stride:number,wave:number){
-   const pose=carry(key,state,left,right,stride,wave);
-   prop.set(pose.slot,pose,pose.travel);
+   const pose=carry(key,{...state,rotor:prop.rotor(state.kick)},left,right,stride,wave);
+   prop.set(pose.model,pose,pose.travel,pose.turn);
    prop.hands(pose.gloves);
    return pose;
   },
@@ -73,18 +80,18 @@ export function nearEquipment(scene:Scene,graph:SceneGraph){
    active??=holder(graph,null,first);
    if(!first){
      const grip=grips?.get(0);
-     if(grip)active.set(panel?.gear?.[0]??k.slot,grip,zero);
+     if(grip)active.set(panel?.gear?.[0]??modelOf(k),grip,zero);
      return;
    }
-   const p=eyePose({...k,focus:m?.focus},view.tick/60,view.speed,me?.step??view.tick/12,me?.dash??0);
+   const p=eyePose({...k,focus:m?.focus,rotor:active.rotor(k.kick)},view.tick/60,view.speed,me?.step??view.tick/12,me?.dash??0);
    const factor=.38;
    const pose={at:math.add(lens.eye,math.rotate(lens.q,math.scale(p.at,factor))),
      q:math.qmul(lens.q,p.q),factor};
-   active.set(p.slot,pose,p.travel);
+   active.set(p.model,pose,p.travel,p.turn);
    active.hands(p);
    active.bounce(math.add(lens.eye,math.rotate(lens.q,{x:-.052,y:.058,z:-.14})));
    if(k.kick>8){
-     const depth=[.64,.411,.644,.81,.46,.271][p.slot]!;
+     const depth=holds[p.model]!.end;
      const at=math.add(pose.at,math.rotate(pose.q,{x:0,y:0,z:-depth*factor}));
      const q=pose.q;
      put({id:25100,mesh:'sphere',color:0xffc278,material:'tint',glow:4.4},

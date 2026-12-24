@@ -1,12 +1,12 @@
 {
   "fox_gr": {
-    "vertexCount": 18192,
-    "triangleCount": 34832,
+    "vertexCount": 17622,
+    "triangleCount": 34220,
     "bounds": {
       "min": [
         -0.37679108713242004,
         0.0015025349268453225,
-        -0.3496566116809845
+        -0.345356822013855
       ],
       "max": [
         0.31105672233782444,
@@ -68,17 +68,17 @@
     ],
     "source": "fox-exchange",
     "reference": "3e9b5511e06a8176f6f5f5eb1d1d8a0b700bdd17e5e1edb3adb0b52573efc59c",
-    "sha256": "81a711f0913413f39047bea65ce6610d2fec9e54b5bbb5c6dd435b0d8bdb9688",
-    "bytes": 3532256
+    "sha256": "13cc9ffb8ce68e6371ce6e77d9942b19c25c6737b8349a691d22340ef089b719",
+    "bytes": 3372848
   },
   "fox_bl": {
-    "vertexCount": 20637,
-    "triangleCount": 39392,
+    "vertexCount": 18783,
+    "triangleCount": 36344,
     "bounds": {
       "min": [
         -0.31756858917974656,
         -1.3074567206672327e-8,
-        -0.33728113770484924
+        -0.33876967430114746
       ],
       "max": [
         0.3404249587943477,
@@ -140,17 +140,17 @@
     ],
     "source": "fox-exchange",
     "reference": "3e9b5511e06a8176f6f5f5eb1d1d8a0b700bdd17e5e1edb3adb0b52573efc59c",
-    "sha256": "20870bcec17c4ac63aa66d6ffb0e8d6118331b320425fef521dc639410ca6758",
-    "bytes": 4402044
+    "sha256": "d1206fa8f460b5e32356fb2a562e023129558a4d5cf726730d7b953e8518d92d",
+    "bytes": 4479120
   },
   "rose": {
-    "vertexCount": 18000,
-    "triangleCount": 34484,
+    "vertexCount": 17714,
+    "triangleCount": 34332,
     "bounds": {
       "min": [
-        -0.3471075178849373,
+        -0.356138158010212,
         -1.4332726172572308e-8,
-        -0.33759555220603943
+        -0.34761860966682434
       ],
       "max": [
         0.28527535183552166,
@@ -212,21 +212,21 @@
     ],
     "source": "rose-zero",
     "reference": "459902dc3ba87da7a7ccafe084c2241547f7a2d58d02b8e445f2e473726fd2a5",
-    "sha256": "8dd5aa7de3c67cb44c34af75787e62c3359c329cf09ac1f39362d508ab050e0f",
-    "bytes": 3787392
+    "sha256": "5dc0c41e26942eb00ad4a34f406974460e2dc3df9fa32c62262fdca023506705",
+    "bytes": 3562848
   },
   "zero": {
-    "vertexCount": 21395,
-    "triangleCount": 40872,
+    "vertexCount": 21373,
+    "triangleCount": 41680,
     "bounds": {
       "min": [
         -0.339650891390812,
         -4.801985475921811e-10,
-        -0.3330373764038086
+        -0.34109967947006226
       ],
       "max": [
         0.3646647537480908,
-        1.4841492938827292,
+        1.4799999761413352,
         0.29824429750442505
       ]
     },
@@ -284,8 +284,8 @@
     ],
     "source": "rose-zero",
     "reference": "459902dc3ba87da7a7ccafe084c2241547f7a2d58d02b8e445f2e473726fd2a5",
-    "sha256": "aa78c53e8a6b16dab8ab9f4f01876a15f9bb45eeab6523f03367daf80f37da7f",
-    "bytes": 4255280
+    "sha256": "676f911c0e00ee56b6d876b34e837f395c3b9b93894c34bf55232e7219e8df2c",
+    "bytes": 4235704
   },
   "swat": {
     "vertexCount": 18781,
@@ -302,7 +302,7 @@
         0.4094488024711609
       ]
     },
-    "materials": 6,
+    "materials": 4,
     "textures": 1,
     "nodes": [
       {
@@ -356,8 +356,8 @@
     ],
     "source": "swat-omoh",
     "reference": "fce9c26670e52c6d47fb92a6e8a1dd663b8f1640682a8f727bc4a79d9782611e",
-    "sha256": "972c187295ad6f187ddbcea48cbdc76daa4d31b351d4e78f7dae85340c3b8336",
-    "bytes": 4759492
+    "sha256": "08d20a50d565204986c43d1d05d31a8be1884bbcb758fcf1def3317359045a11",
+    "bytes": 4226644
   },
   "omoh": {
     "vertexCount": 19377,
@@ -374,7 +374,7 @@
         0.3692421615123749
       ]
     },
-    "materials": 7,
+    "materials": 5,
     "textures": 1,
     "nodes": [
       {
@@ -428,8 +428,8 @@
     ],
     "source": "swat-omoh",
     "reference": "fce9c26670e52c6d47fb92a6e8a1dd663b8f1640682a8f727bc4a79d9782611e",
-    "sha256": "efbef2c634e4a29a606f42b6129cf4a49128c064fee40922df52ab573fd1f493",
-    "bytes": 5365828
+    "sha256": "f86b9c1cac6d129f157c93f2fada4b9940d50307b4027356e59de48cae624e91",
+    "bytes": 5144632
   },
   "yun": {
     "vertexCount": 99007,
@@ -520,8 +520,8 @@
     "bytes": 10152196
   },
   "titan": {
-    "vertexCount": 18892,
-    "triangleCount": 36228,
+    "vertexCount": 22220,
+    "triangleCount": 42308,
     "bounds": {
       "min": [
         -0.6471394483588354,
@@ -534,7 +534,7 @@
         0.4462833106517792
       ]
     },
-    "materials": 8,
+    "materials": 9,
     "textures": 1,
     "nodes": [
       {
@@ -588,12 +588,12 @@
     ],
     "source": "bio-trio",
     "reference": "ab714476879c7dbf67e6cd4f22420f87e0b2d2a1b146e324093506a2d76b6c51",
-    "sha256": "b32545ce86feb8d811d462b3884bb6bb417e063451d66068de46eb2cb0de5e21",
-    "bytes": 4128836
+    "sha256": "de848d8cc93ebf5c975cf814f67793b06746525d99017389ac5a2807ab47dc7c",
+    "bytes": 4202640
   },
   "red": {
-    "vertexCount": 12520,
-    "triangleCount": 24076,
+    "vertexCount": 15848,
+    "triangleCount": 30156,
     "bounds": {
       "min": [
         -0.5876688044989695,
@@ -606,7 +606,7 @@
         0.41973769664764404
       ]
     },
-    "materials": 6,
+    "materials": 8,
     "textures": 1,
     "nodes": [
       {
@@ -660,25 +660,25 @@
     ],
     "source": "bio-trio",
     "reference": "ab714476879c7dbf67e6cd4f22420f87e0b2d2a1b146e324093506a2d76b6c51",
-    "sha256": "3f1e99d0e9502227d4d096f34259f5713deeb21d09cefcdbae740180c3740a91",
-    "bytes": 2610216
+    "sha256": "4995129f4a4a6dd299ad488712587704afa7d82a394abe51cf4135524da66f7a",
+    "bytes": 2920328
   },
   "nurse": {
-    "vertexCount": 18376,
-    "triangleCount": 34988,
+    "vertexCount": 23304,
+    "triangleCount": 44688,
     "bounds": {
       "min": [
         -0.45400658690875145,
         -4.200363723505518e-9,
-        -0.42989248037338257
+        -0.4168477952480316
       ],
       "max": [
         0.5142943814998332,
         1.4800000039905266,
-        0.48147082328796387
+        0.4319983124732971
       ]
     },
-    "materials": 9,
+    "materials": 10,
     "textures": 1,
     "nodes": [
       {
@@ -732,12 +732,12 @@
     ],
     "source": "bio-trio",
     "reference": "ab714476879c7dbf67e6cd4f22420f87e0b2d2a1b146e324093506a2d76b6c51",
-    "sha256": "69610fe30a39d35a611b3ef5b489ebffd8de64fc2b11ad7b4c3cb1ec62a8458d",
-    "bytes": 3609556
+    "sha256": "d4a806fc85836cd0ec04ba5ce48b4185a2636dfe356d5841dee2488f7ba523ab",
+    "bytes": 4202164
   },
   "titan_b": {
-    "vertexCount": 26123,
-    "triangleCount": 50316,
+    "vertexCount": 29451,
+    "triangleCount": 56396,
     "bounds": {
       "min": [
         -0.695007185540345,
@@ -745,12 +745,12 @@
         -0.4281659424304962
       ],
       "max": [
-        0.7461897528119483,
+        0.7572629547067085,
         1.4799999962154955,
-        0.4480392263341679
+        0.5176439211774602
       ]
     },
-    "materials": 8,
+    "materials": 9,
     "textures": 1,
     "nodes": [
       {
@@ -804,25 +804,25 @@
     ],
     "source": "bio-first",
     "reference": "40faac0d3d305deb0f49940d0c2e77b55bf4d62186589268addd0e521c86605f",
-    "sha256": "be39370fcd56f66082060bbfcb48ee98004a6acc30d616bc527342dbd30301e2",
-    "bytes": 7284748
+    "sha256": "a72446be0e9409109f6bb0eb875b34436f03aca3106f9000eb28af7f4f45c7f8",
+    "bytes": 6962512
   },
   "nurse_b": {
-    "vertexCount": 22397,
-    "triangleCount": 42828,
+    "vertexCount": 26369,
+    "triangleCount": 50736,
     "bounds": {
       "min": [
-        -0.3746533805520347,
+        -0.3787847572953513,
         -5.72204589266434e-9,
-        -0.3851594924926758
+        -0.3539893627166748
       ],
       "max": [
-        0.4055368488638589,
+        0.41414557751109093,
         1.476674131061254,
-        0.3729131817817688
+        0.3491847813129425
       ]
     },
-    "materials": 8,
+    "materials": 9,
     "textures": 1,
     "nodes": [
       {
@@ -884,7 +884,7 @@
     ],
     "source": "bio-first",
     "reference": "40faac0d3d305deb0f49940d0c2e77b55bf4d62186589268addd0e521c86605f",
-    "sha256": "94f80544b1dc24bfa636267592c23a76495a131ee743d3fdf610d586ae2e1177",
-    "bytes": 5098948
+    "sha256": "03eef04f26161f8273ece1d3dc462e7d1131bd5406dfeefb686f291700fb590b",
+    "bytes": 5632496
   }
 }

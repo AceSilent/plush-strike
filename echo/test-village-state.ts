@@ -62,7 +62,7 @@ try{
   assert.equal(match.age,13);
   assert.equal(match.members.length,players);
   assert.equal(game.describe(world).lens?.first,false);
-  for(const invalid of [-1,4,3.1,'3',null]){
+  for(const invalid of [-1,5,3.1,'3',null]){
     assert.ok(!isStage(invalid));
     assert.throws(()=>readMatch({...match,stage:invalid}),/Invalid classic match/);
   }

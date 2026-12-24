@@ -1,5 +1,7 @@
 import { math } from '../.echo/sdk.ts';
-import { loadout, swapTicks } from './kit.ts';
+import { swapTicks } from './kit.ts';
+import { weaponId, weapons } from './equipment.ts';
+import { holds } from './hand-pose.ts';
 import type { View } from './game.ts';
 
 type Mesh = 'cube' | 'sphere' | 'cylinder';
@@ -33,7 +35,7 @@ function equipment(v: View, put: Put,modelArms=false) {
   if (k.desert) drawCourt(v, put);
   const { eye, dir, q } = lens,
     target = add(eye, dir);
-  const item = loadout[k.slot]!,
+  const model = weaponId(k), item = weapons[model]!,
     ammo = k.ammo[k.slot]!,
     reserve = k.reserve[k.slot]!;
   const swap = k.swap ? 1 - k.swap / swapTicks : 1;
@@ -41,7 +43,8 @@ function equipment(v: View, put: Put,modelArms=false) {
   const away = ease(loading * 4) - ease((loading - 0.73) / 0.27);
   const slide = ease((loading - 0.14) / 0.27) - ease((loading - 0.51) / 0.19);
   const down = Math.sin(swap * Math.PI);
-  const index = swap < 0.5 ? k.last : k.slot;
+  const shown = swap < 0.5 ? (k.rack && k.rack.from >= 0 ? k.rack.from : weaponId(k, k.last)) : model;
+  const index = weapons[shown]!.slot;
   const ink = 0x10151b,
     trim = 0x2b3238,
     cloth = 0x3e4847,
@@ -76,7 +79,7 @@ function equipment(v: View, put: Put,modelArms=false) {
       : index === 5
         ? [0, 0, 0.032 * (slide + kick)]
         : [-0.048 * slide, -0.164 * slide, 0.028 * slide];
-  const gear = [index, ...pose(0, 0, 0), ...pose(shift[0]!, shift[1]!, shift[2]!)];
+  const gear = [shown, ...pose(0, 0, 0), ...pose(shift[0]!, shift[1]!, shift[2]!)];
   let serial = 20000 + index * 100;
   function part(
     mesh: Mesh,
@@ -127,7 +130,7 @@ function equipment(v: View, put: Put,modelArms=false) {
     pad(trim, -0.034, -0.065, 0.039, 0.056, 0.052, 0.114, rx(-0.51));
   }
   if (k.kick > 8&&!modelArms) {
-    const end = [0.644, 0.41, 0.642, 0.81, 0.46, 0.271][index]!;
+    const end = holds[shown]!.end;
     part('sphere', 0xffc278, 0, 0, -end, 0.048, 0.044, 0.096, math.IDENTITY, 4.4);
   }
   const goal =
@@ -153,6 +156,7 @@ function equipment(v: View, put: Put,modelArms=false) {
         ammo: ammo + '  /  ' + reserve,
         count: ammo,
         slot: k.slot + 1,
+        model,
         action: k.swap ? '切换中' : k.reload ? '换弹中' : !ammo ? '已用尽' : '',
         progress: k.swap ? swap : loading,
       },

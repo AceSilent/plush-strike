@@ -39,7 +39,7 @@ for(const arena of stages){
     assert.ok(Math.hypot(p.x-from.x,p.z-from.z)<1e-6,key+' blocked');
   }
 }
-assert.equal(flights,25);
+assert.equal(flights,62);
 
 // Face downhill with the camera looking slightly up. The arm used to
 // catch and release the edge of every tread even with a smooth eye.

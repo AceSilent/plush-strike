@@ -1,5 +1,6 @@
 import { defineGame, lab, labRecords, rotateAngles, math, type PlushBioView } from '../.echo/sdk.ts';
 import { createKit, lens, readKit, updateKit, slots, type Input, type World, type Kit } from './kit.ts';
+import { copyRack } from './equipment.ts';
 import { courtyard } from './courtyard.ts';
 import { desktop } from './presentation.ts';
 import { readMatch, stepMatch, matchView, selectedStage, type Match } from './classic.ts';
@@ -7,7 +8,7 @@ import { readMatch, stepMatch, matchView, selectedStage, type Match } from './cl
 export type View = PlushBioView & { kit?: Kit; lens?: ReturnType<typeof lens>; match?: Match & {sounds?:import('./contact.ts').Contact[]} };
 const controls = {
   ...lab.controls,
-  actions: [...lab.controls.actions, 'live', 'desert', 'reload', 'last', 'camera', ...slots, 'sunCourt','moonHouse','focus','bellStreet','silentVillage','cycleBio'],
+  actions: [...lab.controls.actions, 'live', 'desert', 'reload', 'last', 'camera', ...slots, 'sunCourt','moonHouse','focus','bellStreet','silentVillage','cycleBio','nextModel','harbor'],
   keys: {
     axes: lab.controls.keys.axes,
     actions: {
@@ -19,8 +20,10 @@ const controls = {
       KeyN: 'moonHouse',
       KeyM: 'bellStreet',
       KeyH: 'silentVillage',
+      KeyL: 'harbor',
       KeyE: 'focus',
       KeyY: 'cycleBio',
+      KeyG: 'nextModel',
       ...Object.fromEntries(slots.map((name, i) => ['Digit' + String(i + 1), name])),
     },
   },
@@ -74,7 +77,8 @@ const rules = defineGame<World, Input, View, never>({
     if (!w.kit) return view;
     return {
       ...view,
-      kit: { ...w.kit, cooldown: [...w.kit.cooldown], ammo: [...w.kit.ammo], reserve: [...w.kit.reserve] },
+      kit: { ...w.kit, cooldown: [...w.kit.cooldown], ammo: [...w.kit.ammo], reserve: [...w.kit.reserve],
+        ...(w.kit.rack ? { rack: copyRack(w.kit.rack) } : {}) },
       lens: lens(w, w.kit),
     };
   },

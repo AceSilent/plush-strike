@@ -234,7 +234,7 @@ try{
   const village=await connect();
   await village.enter({type:'create',name:'街巷',stage:3});
   assert.equal((await village.next('room')).stage,3);
-  village.send({type:'select',stage:4});
+  village.send({type:'select',stage:5});
   village.send({type:'start'});
   const opening=await village.next('frame');
   assert.equal(opening.frame.stage,3);

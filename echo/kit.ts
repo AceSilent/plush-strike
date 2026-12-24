@@ -1,10 +1,10 @@
 import { cameraRotation, math, pushCue, RAPIER, type PlushBioWorld, type PlushBioInput } from '../.echo/sdk.ts';
 
-import {loadout,slots,swapTicks} from './equipment.ts';
+import {createRack,loadout,racks,slots,swapTicks,weaponId,weaponIn,weapons,type Rack} from './equipment.ts';
 export {loadout,slots,swapTicks};
-export type ArenaAction='sunCourt'|'moonHouse'|'bellStreet'|'silentVillage';
+export type ArenaAction='sunCourt'|'moonHouse'|'bellStreet'|'silentVillage'|'harbor';
 export type Input = PlushBioInput &
-  Partial<Record<(typeof slots)[number] | 'live' | 'desert' | 'reload' | 'last' | 'camera' | 'focus' | 'cycleBio' | ArenaAction, true>>;
+  Partial<Record<(typeof slots)[number] | 'live' | 'desert' | 'reload' | 'last' | 'camera' | 'focus' | 'cycleBio' | 'nextModel' | ArenaAction, true>>;
 export function createKit() {
   return {
     slot: 0,
@@ -25,7 +25,29 @@ export function createKit() {
     swayY: 0,
   };
 }
-export type Kit = ReturnType<typeof createKit>;
+export type Kit = ReturnType<typeof createKit> & { rack?: Rack };
+/** Full magazines for the models in hand and on the rack. */
+export function refill(k: Kit) {
+  k.reserve = slots.map((_, i) => 4 * weaponIn(k, i).size);
+  k.ammo = slots.map((_, i) => weaponIn(k, i).size);
+  k.reload = 0;
+  if (k.rack) Object.assign(k.rack, { ammo: weapons.map(t => t.size), reserve: weapons.map(t => 4 * t.size) });
+}
+function readRack(raw: unknown, integer: (v: unknown, max: number) => number): Rack {
+  if (!raw || typeof raw !== 'object') throw new Error('Invalid rack');
+  const obj = raw as Record<string, unknown>;
+  const list = (v: unknown, max: number[]) => {
+    if (!Array.isArray(v) || v.length !== max.length) throw new Error('Invalid rack size');
+    return max.map((n, i) => integer(v[i], n));
+  };
+  if (obj.from !== -1) integer(obj.from, weapons.length - 1);
+  return {
+    pick: list(obj.pick, racks.map(r => r.length - 1)),
+    from: obj.from as number,
+    ammo: list(obj.ammo, weapons.map(t => t.size)),
+    reserve: list(obj.reserve, weapons.map(t => t.size * 4)),
+  };
+}
 export type World = PlushBioWorld & { kit?: Kit; match?: import('./classic.ts').Match; legacyContact?:boolean };
 
 export function readKit(raw: unknown): Kit {
@@ -36,9 +58,10 @@ export function readKit(raw: unknown): Kit {
       throw new Error('Invalid inventory count');
     return v;
   };
-  const k = createKit();
+  const k: Kit = createKit();
+  if ('rack' in obj) k.rack = readRack(obj.rack, integer);
   for (const key of ['slot', 'last', 'swap', 'reload', 'burst', 'buffer', 'kick'] as const) {
-    const max = { slot: 5, last: 5, swap: swapTicks, reload: loadout[k.slot]!.reload, burst: 2, buffer: 6, kick: 10 };
+    const max = { slot: 5, last: 5, swap: swapTicks, reload: weaponIn(k).reload, burst: 2, buffer: 6, kick: 10 };
     k[key] = integer(obj[key], max[key]);
   }
   for (const key of ['first', 'held', 'desert'] as const) {
@@ -49,9 +72,10 @@ export function readKit(raw: unknown): Kit {
   for (const key of ['ammo', 'reserve', 'cooldown'] as const) {
     const list = obj[key];
     if (!Array.isArray(list) || list.length !== loadout.length) throw new Error('Invalid loadout');
-    k[key] = loadout.map((t, i) =>
-      integer(list[i], key === 'cooldown' ? Math.max(t.interval, 14) : t.size * (key === 'ammo' ? 1 : 4)),
-    );
+    k[key] = slots.map((_, i) => {
+      const t = weaponIn(k, i);
+      return integer(list[i], key === 'cooldown' ? Math.max(t.interval, 14) : t.size * (key === 'ammo' ? 1 : 4));
+    });
   }
   for (const key of ['swayX', 'swayY'] as const) {
     const v = obj[key];
@@ -82,7 +106,7 @@ export function lens(w: PlushBioWorld, k: Kit) {
 }
 
 function pulse(w: World, k: Kit) {
-  const item = loadout[k.slot]!;
+  const item = weaponIn(k);
   const { eye, dir } = lens(w, k);
   const p = w.player.position;
   const from = math.add(p, { x: 0, y: 0.54, z: 0 });
@@ -95,7 +119,7 @@ function pulse(w: World, k: Kit) {
     for (const height of [0.62, 1.28]) {
       const d = math.sub({ x: m.x, y: m.y + height, z: m.z }, eye);
       const along = math.dot(d, dir);
-      const radius = (height > 1 ? 0.49 : 0.54) + (item.mode === 'pump' ? 0.12 : 0);
+      const radius = (height > 1 ? 0.49 : 0.54) + (k.slot === 2 ? 0.12 : 0);
       const disc = radius * radius - math.dot(d, d) + along * along;
       if (along <= 0 || disc < 0) continue;
       const depth = Math.max(0, along - Math.sqrt(disc));
@@ -159,15 +183,31 @@ export function updateKit(w: World, k: Kit, input: Input, onPulse?:()=>void) {
       k.last = k.slot;
       k.swap = swapTicks - k.swap;
     }
+    if (k.rack) k.rack.from = -1;
     k.slot = next;
     k.burst = k.reload = k.buffer = k.kick = 0;
     k.sound = 'equip';
     return;
   }
+  if (input.nextModel && !k.swap) {
+    const rack = (k.rack ??= createRack()), slot = k.slot, old = weaponId(k);
+    rack.ammo[old] = k.ammo[slot]!;
+    rack.reserve[old] = k.reserve[slot]!;
+    rack.pick[slot] = (rack.pick[slot]! + 1) % racks[slot]!.length;
+    const id = weaponId(k);
+    k.ammo[slot] = rack.ammo[id]!;
+    k.reserve[slot] = rack.reserve[id]!;
+    rack.from = old;
+    k.swap = swapTicks;
+    k.burst = k.reload = k.buffer = k.kick = k.cooldown[slot] = 0;
+    k.sound = 'equip';
+    return;
+  }
   const i = k.slot,
-    t = loadout[i]!;
+    t = weaponIn(k);
   if (press) k.buffer = 6;
   if (k.swap && --k.swap) return;
+  if (k.rack && k.rack.from >= 0) k.rack.from = -1;
   const canLoad = () => k.ammo[i]! < t.size && k.reserve[i]! > 0;
   if (k.reload) {
     if (t.mode === 'pump' && press && k.ammo[i]) k.reload = 0;

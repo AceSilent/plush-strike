@@ -1,7 +1,7 @@
 // CC0 field recordings and foley, assembled in the presenter. The bank is
 // embedded so V8 and the browser need no filesystem, codec or fetch access.
 import {recordings} from './sound-recordings.ts';
-import {loadout,swapTicks} from './equipment.ts';
+import {swapTicks,weapons as arsenal} from './equipment.ts';
 
 export const rate=48000;
 export type Voice='shot'|'impact'|'confirm'|'equip'|'reload-start'|'reload-click'|'reload-end'|'empty'
@@ -34,14 +34,28 @@ function pcm(id:Source){
 
 // Direct report, speed, wall return, low-frequency blast and action sound.
 // Shorter returns leave headroom for automatic fire in crowded streets.
-const weapons=[
-  ['rifle',.97,.17,.47,'seat'],
-  ['sub',1.19,.09,.18,'lock'],
-  ['buck',.92,.22,.68,'pump'],
-  ['scope',.95,.28,.84,'bolt'],
-  ['burst',1.05,.12,.26,'catch'],
-  ['pistol',1.03,.18,.24,'cylinder'],
-] as const;
+// The last number is the length of the report in ms.
+type Report=readonly [Source,number,number,number,Source,number];
+const weapons:readonly Report[]=[
+  ['rifle',.97,.17,.47,'seat',880],
+  ['sub',1.19,.09,.18,'lock',560],
+  ['buck',.92,.22,.68,'pump',1230],
+  ['scope',.95,.28,.84,'bolt',1480],
+  ['burst',1.05,.12,.26,'catch',670],
+  ['pistol',1.03,.18,.24,'cylinder',740],
+  ['rifle',.87,.20,.60,'lock',930],
+  ['rifle',.79,.25,.76,'catch',1010],
+  ['sub',1.36,.07,.12,'catch',470],
+  ['sub',.99,.12,.31,'seat',650],
+  ['buck',1.07,.17,.50,'catch',870],
+  ['buck',.79,.29,.88,'lock',1380],
+  ['scope',.73,.37,1.12,'bolt',1880],
+  ['scope',1.17,.21,.56,'catch',1040],
+  ['rifle',1.06,.12,.44,'buckle',720],
+  ['burst',1.31,.07,.15,'lock',360],
+  ['pistol',.79,.25,.55,'cylinder',980],
+  ['pistol',.86,.27,.64,'cylinder',1060],
+];
 const lengths:Record<Voice,number>={
   shot:1200,impact:440,confirm:235,equip:395,'reload-start':895,'reload-click':345,
   'reload-end':275,empty:130,footstep:254,'mutant-step':324,dash:432,wave:1050,
@@ -49,8 +63,13 @@ const lengths:Record<Voice,number>={
 };
 
 export function renderTake({voice,slot,variant}:Take):Float32Array{
-  const [report,speed,send,blast,action]=weapons[slot]??weapons[0]!;
-  const duration=voice==='shot'?[880,560,1230,1480,670,740][slot]!:lengths[voice];
+  // `slot` is a weapon ID for reports and handling sounds. The class it
+  // belongs to selects the layers.
+  const model=slot,[report,speed,send,blast,action,span]=weapons[model]??weapons[0]!;
+  const duration=voice==='shot'?span:lengths[voice];
+  const handled=voice==='shot'||voice==='equip'||voice==='empty'||voice.startsWith('reload-');
+  if(handled)slot=arsenal[model]?.slot??0;
+  const manual=model===2||model===3||model===12;
   const out=new Float32Array(samples(duration));
   const pitch=[.992,1.034,.962,1.008][variant]??1;
   const level=[1,.96,1.02,.985][variant]??1;
@@ -80,8 +99,8 @@ export function renderTake({voice,slot,variant}:Take):Float32Array{
       if(slot===3)layer('metal',0,.81,.79,436,7900);
       if(slot===4)layer('sub',3,.84,.91,205,4300);
       if(slot===5)layer('catch',5,.41,1.33);
-      if(slot===2)layer('pump',246,.51,1.20);
-      else if(slot===3){layer('breech',268,.45,1.05);layer('bolt',467,.57,1.21);}
+      if(manual&&slot===2)layer('pump',246,.51,1.20);
+      else if(manual){layer('breech',268,.45,1.05);layer('bolt',467,.57,1.21);}
       else layer(action,slot===5?83:34,.17,speedFactor*1.14,116);
       break;
     case 'impact': {
@@ -108,7 +127,7 @@ export function renderTake({voice,slot,variant}:Take):Float32Array{
       break;
     }
     case 'reload-start': {
-      const reload=loadout[slot]!.reload;
+      const reload=arsenal[model]!.reload;
       const span=(reload-Math.round(.32*reload))*1000/60;
       layer('release',0,.86,speedFactor,span*.77);
       layer('belt',26,.91,1.17,span*.92);
@@ -117,7 +136,7 @@ export function renderTake({voice,slot,variant}:Take):Float32Array{
       break;
     }
     case 'reload-click': {
-      const span=Math.round(loadout[slot]!.reload*.32)*1000/60;
+      const span=Math.round(arsenal[model]!.reload*.32)*1000/60;
       layer(slot===2?'round':'seat',0,1.08,speedFactor,span);
       layer('felt',7,.52,1.21,span,3000);
       layer('zip',33,.64,1.7,span*.67);

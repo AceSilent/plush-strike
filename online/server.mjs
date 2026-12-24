@@ -6,6 +6,8 @@ import {gzipSync} from 'node:zlib';
 import {WebSocketServer} from 'ws';
 import {initSim} from '../.echo/sdk.ts';
 import {stages} from '../echo/classic.ts';
+import {weapons} from '../echo/equipment.ts';
+import {harbor} from '../echo/harbor.ts';
 import {createHub} from './rooms.mjs';
 
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
@@ -38,10 +40,11 @@ function files(){
   }
   for(const [stage,a] of stages.entries()){
     const parts=[];
-    a.draw((spec,pose)=>parts.push([spec,pose]));
+    // The browser builds the harbour itself from the same factory.
+    if(a!==harbor)a.draw((spec,pose)=>parts.push([spec,pose]));
     put('/maps/'+stage+'.json',Buffer.from(JSON.stringify({parts,daylight:a.daylight,sconces:a.sconces,holds:a.holds,drops:a.drops,blocks:a.blocks,halfExtent:a.halfExtent})));
   }
-  for(let i=0;i<6;i++)put('/gear/'+i+'.json',readFileSync(join(process.cwd(),'Gear',i+'.json')));
+  for(let i=0;i<weapons.length;i++)put('/gear/'+i+'.json',readFileSync(join(process.cwd(),'Gear',i+'.json')));
   return cache;
 }
 async function start(){

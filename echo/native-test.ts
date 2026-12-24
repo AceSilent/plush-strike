@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
-import { initSim, SceneGraph, SPHERE, type Scene } from '../.echo/sdk.ts';
+import { initSim, SceneGraph, SPHERE, type Scene, type WindowScene } from '../.echo/sdk.ts';
 import { game } from './native.ts';
 import { game as source } from './game.ts';
 import { drawHud } from './native-hud.ts';
 import { arenaModels, nativeArena } from './native-arena.ts';
 import { skyMap } from './native-light.ts';
 import { stages } from './classic.ts';
+import { firstId } from './harbor-scene.ts';
 import { cast, models as dolls } from './native-dolls.ts';
 import {equipmentAssets} from './native-props.ts';
 import { nativePaws,infectedArms } from './native-paws.ts';
 import { standIn } from './stand-in.ts';
 import { costumeFor, portraits } from './portrait-cast.ts';
+import { weapons } from './equipment.ts';
 import type { Input } from './kit.ts';
 
 await initSim();
@@ -22,13 +24,15 @@ assert.deepEqual(Array.from({length:7},(_,i)=>costumeFor(i,0)),['yun','fox_gr','
 assert.deepEqual([0,1,2].map(i=>costumeFor(i,5)),['red','nurse','nurse_b']);
 assert.deepEqual([0,1].map(i=>costumeFor(i,4)),['titan','titan_b']);
 assert.deepEqual(game.models,[...dolls,...arenaModels,...equipmentAssets]);
-assert.equal(new Set(game.models).size,13 + arenaModels.length + 7);
+assert.equal(new Set(game.models).size,13 + arenaModels.length + weapons.length + 1);
 assert.equal(game.controls.keys.actions.MouseRight,'focus');
 assert.equal(game.controls.pointer.lock,true);
 assert.deepEqual(game.controls.heldActions,['fire']);
 assert.notDeepEqual(skyMap(false), skyMap(true));
+assert.equal(skyMap(false,false,true),skyMap(false,false,true));
+assert.ok(skyMap(false,false,true).length>1024*512*4);
 
-for (const stage of [0,1,2,3] as const) {
+for (const stage of [0,1,2,3,4] as const) {
   const moon=stage!==0;
   const hdr=skyMap(moon);
   const header='#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 192 +X 384\n';
@@ -45,7 +49,7 @@ for (const stage of [0,1,2,3] as const) {
     let count = 0;
     stages[stage]!.draw(({id,mesh,glow}) => {
       if (!surface(id)) return;
-      assert.ok(((id>=30005 && id<36800)||(id>=26500 && id<29500)) && mesh==='cube' && !glow);
+      assert.ok(!glow && (stage===4 ? id>=firstId : ((id>=30005 && id<36800)||(id>=26500 && id<29500)) && mesh==='cube'));
       count++;
     });
     assert.ok(count>500);
@@ -55,10 +59,10 @@ for (const stage of [0,1,2,3] as const) {
   try {
     for (let tick=0;tick<1201;tick++) {
       const frame: Input = {...idle,moveZ:tick<34?-1:0};
-      const next: Input = tick===0 && stage===3 ? {...frame,silentVillage:true} : tick===0 && stage===2 ? {...frame,bellStreet:true} : tick===0 && moon ? {...frame,moonHouse:true} :
+      const next: Input = tick===0 && stage===4 ? frame : tick===0 && !stage ? {...frame,sunCourt:true} : tick===0 && stage===3 ? {...frame,silentVillage:true} : tick===0 && stage===2 ? {...frame,bellStreet:true} : tick===0 && moon ? {...frame,moonHouse:true} :
         tick===3 ? {...frame,camera:true} : tick===13 ? {...frame,slot4:true} : frame;
       game.step(world,next);
-      source.step(expected, tick===0 && !moon ? {...next,live:true,sunCourt:true} : {...next,live:true});
+      source.step(expected, tick===0 && stage===4 ? {...next,live:true,harbor:true} : {...next,live:true});
       if (tick===4) assert.equal(game.describe(world).lens?.first,false);
       if (tick===14) assert.equal(world.kit?.slot,3);
       if (tick===0 || tick===117 || tick===1200) assert.equal(game.hash(world),source.hash(expected));
@@ -101,7 +105,7 @@ for (const stage of [0,1,2,3] as const) {
       const scene = {
         uiViewport:()=>[width,height],
         ui:{text:noop,rect:noop,line:noop,circle:noop,crosshair:(x:number,y:number)=>targets.push([x,y])},
-      } as unknown as Scene;
+      } as unknown as WindowScene;
       drawHud(scene,view,panel);
       assert.deepEqual(targets[0],[width/2,height/2]);
       // Scripted renders have no pointer state. Interactive hosts can

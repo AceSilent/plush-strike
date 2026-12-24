@@ -1,20 +1,17 @@
 import { math, type Scene, type SceneGraph } from '../.echo/sdk.ts';
 import { moonLights } from './moon-garden.ts';
 import { stages } from './classic.ts';
+import { coastSun, ramp, seaSky } from './sea-sky.ts';
 
-const ramp = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x-a)/(b-a)));
-  return t*t*(3-2*t);
-};
 const skyMaps: (Uint8Array | undefined)[] = [];
 
 // Echo samples this panorama both for the background and for diffuse/specular
 // lighting. Keep a warm lower hemisphere for light reflected off the floor.
-export function skyMap(night: boolean,village=false) {
-  const index = village ? 2 : Number(night);
+export function skyMap(night: boolean,village=false,coast=false) {
+  const index = coast ? 3 : village ? 2 : Number(night);
   const cached = skyMaps[index];
   if (cached) return cached;
-  const w = 384, h = 192;
+  const w = coast ? 1024 : 384, h = w/2;
   const header = '#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y '+h+' +X '+w+'\n';
   const data = new Uint8Array(header.length + w*h*4);
   let o = 0;
@@ -30,7 +27,8 @@ export function skyMap(night: boolean,village=false) {
         + .36*Math.cos(u*17-v*21) + .24*Math.cos(u*41+v*12);
       const mist = ramp(.18,1.65,billow)*ramp(.04,.24,y)*(1-.85*h2);
       let r: number, g: number, b: number;
-      if(village){
+      if(coast)[r,g,b]=seaSky(x,y,z);
+      else if(village){
         const moon=Math.max(0,.379*x+.235*y-.895*z);
         const glow=.058*moon**13+.21*moon**83;
         r=.014-.011*h1+.026*mist+.59*glow;
@@ -62,18 +60,19 @@ export function skyMap(night: boolean,village=false) {
 }
 
 export function lightArena(scene: Scene, graph: SceneGraph, stage: number, arena=stages[stage]!) {
-  const night = stage !== 0, manor=stage===1,village=stage===3;
+  const coast=stage===4,night = stage !== 0 && !coast, manor=stage===1,village=stage===3;
   const key = graph.create();
-  const light = manor ? {x:.42,y:.69,z:-.81} : night ? {x:.48,y:.82,z:-.50} : {x:-.77,y:1.04,z:-.48};
+  const light = coast ? coastSun : manor ? {x:.42,y:.69,z:-.81} : night ? {x:.48,y:.82,z:-.50} : {x:-.77,y:1.04,z:-.48};
   const len = Math.hypot(light.x,light.y,light.z);
   // A directional light points along its local -Z axis. Setting sunDirection
   // as well would override the entire light, including its colour and power.
   graph.setTransform(key, {x:0,y:0,z:0}, math.qnormalize({x:-light.y,y:light.x,z:0,w:len+light.z}));
-  graph.Light.set(key, {kind:'directional', color:village?0x95bdff:manor ? 0xb3d6ff : night ? 0xb6d2ff : 0xffebca, intensity:village?1.78:night ? 2.04 : 3.35});
-  scene.setEnvironment(village?0x172742:manor ? 0x55517c : night ? 0x463b64 : 0xffcf98, night ? 15 : 16, manor ? 88 : night ? 106 : 98);
-  scene.setHdr(skyMap(night,village));
-  scene.setSky({mode:'hdr', iblIntensity:village?1.52:night ? 1.05 : .77, shadows:true, shadowMaxDistance:48, shadowNormalBias:1.1});
-  scene.setPostProcess({exposure:village?1.13:night ? 1.17 : 1.01, tonemap:'agx', bloom:true, bloomThreshold:1.15,
+  graph.Light.set(key, {kind:'directional', color:coast?0xfff0d6:village?0x95bdff:manor ? 0xb3d6ff : night ? 0xb6d2ff : 0xffebca, intensity:coast?3.7:village?1.78:night ? 2.04 : 3.35});
+  if(coast)scene.setEnvironment(0xb4daf2,64,300);
+  else scene.setEnvironment(village?0x172742:manor ? 0x55517c : night ? 0x463b64 : 0xffcf98, night ? 15 : 16, manor ? 88 : night ? 106 : 98);
+  scene.setHdr(skyMap(night,village,coast));
+  scene.setSky({mode:'hdr', iblIntensity:coast?.92:village?1.52:night ? 1.05 : .77, shadows:true, shadowMaxDistance:coast?64:48, shadowNormalBias:1.1});
+  scene.setPostProcess({exposure:coast?.98:village?1.13:night ? 1.17 : 1.01, tonemap:'agx', bloom:true, bloomThreshold:1.15,
     bloomIntensity:night ? .063 : .027, ssao:true, ssaoRadius:.58, ssaoIntensity:1.38, ssaoBias:.02, antiAliasing:'fxaa'});
   const base = arena.sconces ?? [];
   const lamps = manor ? [...base,...moonLights] : base;

@@ -2,9 +2,11 @@
 // At export all vertices become joint-local, +Y up, +Z facing the viewer.
 import {Vector3, CatmullRomCurve3} from 'three';
 import assert from 'node:assert/strict';
+import grips from '../../assets/portrait-grips.json' with {type:'json'};
 import sharp from 'sharp';
 import {makeYunHead} from './yun-head.mjs';
 import {finishCloth,finishSkirt} from './yun-cloth.mjs';
+import {clumps,lobes,paintLock,paintStrap,paintWrap,study,survey} from './wrap.mjs';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const fade=(x,a,b)=>{const f=clamp((x-a)/(b-a));return f*f*(3-2*f)};
 const pi=Math.PI, tau=pi*2;
@@ -13,10 +15,10 @@ const linear=c=>color(c).map(x=>(x/255)**2.2);
 const pow=(v,e)=>Math.sign(v)*Math.abs(v)**e;
 const vec=(x,y,z)=>new Vector3(x,y,z);
 const finish=(kind,texture)=>({
-  metallic:kind==='metal'?.38:0,roughness:({metal:.39,glow:.36,boot:.6,belt:.61,hair:.8})[kind]??.89,
+  metallic:kind==='metal'?.38:0,roughness:({metal:.39,horn:.43,glow:.36,boot:.6,belt:.61,hair:.8})[kind]??.89,
   texture,emissive:kind==='glow'?[.018,.072,.064]:[0,0,0],doubleSided:false,
-  sheen:['metal','glow'].includes(kind)?[0,0,0]:[.067,.049,.046],sheenRoughness:.7,
-  fuzz:['glow','metal','belt','boot'].includes(kind)?0:kind==='hair'||kind==='tuft'?.52:.32,
+  sheen:['metal','glow','horn'].includes(kind)?[0,0,0]:[.067,.049,.046],sheenRoughness:.7,
+  fuzz:['glow','metal','horn','belt','boot'].includes(kind)?0:kind==='hair'||kind==='tuft'?.52:.32,
   fabricScale:21,subsurface:.07,
 });
 function profile(rows) {
@@ -103,7 +105,8 @@ function paint(q,atlas,img,id){
 function surface(q,atlas,local){
   const {W,H}=atlas,{kind,rows,w,h}=q;
   const b={vertices:[],indices:[],finish:finish(kind,0)};
-  const steps=q.breadth>240?56:q.breadth>100?36:q.breadth>42?24:16,n=steps+1;
+  const tufted=q.wrapped&&clumps(q);
+  const steps=tufted?112:q.breadth>240?56:q.breadth>100?36:q.breadth>42?24:16,n=steps+1;
   const ys=[q.y0];
   for(let j=1;j<rows.length;j++){
     const start=rows[j-1][0],delta=rows[j][0]-start;
@@ -118,8 +121,15 @@ function surface(q,atlas,local){
       const fold=kind==='skirt'?.037*Math.sin(18*a+.002*y):
         kind==='hair'?.026*Math.sin(a*17+.028*y)+.014*Math.cos(11*a-.017*y):
         ['coat','leg','sleeve','glove'].includes(kind)?.012*Math.cos(y*.103+.8*Math.sin(6*a))+.006*Math.sin(9*a-.030*y):0;
+      let hem=0,lift=0;
+      if(tufted){
+        // Sculpted locks on the sides and back, ending in separate points.
+        const {ridge,side}=lobes(a,y,q),v=(y-q.y0)/q.height;
+        lift=side*fade(v,.03,.22)*(.105*(ridge-.70)+.03*fade(v,.55,.95));
+        hem=side*fade(v,.70,1)*q.height*.075*(ridge-.62);
+      }
       const curve=kind==='face'?.79:['boot','belt','metal','skirt'].includes(kind)?.86:1;
-      return local((l+r)*.5+half*sa*(1+fold*.65),y,z+d*pow(ca,curve)*(1+fold));
+      return local((l+r)*.5+half*sa*(1+fold*.65+lift),y+hem,z+d*pow(ca,curve)*(1+fold+lift));
     });
   });
   for(let j=0;j<rings.length;j++)for(let i=0;i<n;i++){
@@ -145,8 +155,11 @@ function surface(q,atlas,local){
   }
   return b;
 }
-function cord([,kind,dye,path],local,scale){
-  const c=linear(dye),b={vertices:[],indices:[],finish:finish(kind)};
+function cord([,kind,dye,path],local,scale,chart,atlas){
+  // A charted cord samples hair strands or a sewn strap. Its vertex colour
+  // then carries only the difference from the chart's own average.
+  const c=chart?linear(dye).map((v,k)=>Math.min(1,chart.strand?.86*clamp((v/chart.mean[k])**.45,.72,1.16):v/chart.mean[k])):linear(dye);
+  const b={vertices:[],indices:[],finish:finish(kind,chart?0:undefined)};
   const pts=path.map(([x,y,z])=>local(x,y,z));
   assert(pts.length>=2);
   const curve=new CatmullRomCurve3(pts,false,'centripetal');
@@ -160,8 +173,9 @@ function cord([,kind,dye,path],local,scale){
       const a=tau*i/n;
       const outward=g.normals[j].clone().multiplyScalar(Math.cos(a)).addScaledVector(g.binormals[j],Math.sin(a));
       const pt=p.clone().addScaledVector(outward,r);
+      const uv=chart?[(chart.x+.5+i/n*(chart.w-1))/atlas.W,(chart.y+.5+j/N*(chart.h-1))/atlas.H]:[i/n,j/N];
       const glint=.91+.07*Math.cos(a*4+j*.1)+.02*Math.sin(a*7);
-      b.vertices.push(...pt.toArray(),...outward.toArray(),i/n,j/N,...c.map(x=>x*glint));
+      b.vertices.push(...pt.toArray(),...outward.toArray(),...uv,...c.map(x=>x*(chart?Math.min(1,glint+.06):glint)));
       if(i&&j){
         const v=j*(n+1)+i;
         b.indices.push(v-n-2,v-n-1,v, v-n-2,v,v-1);
@@ -174,6 +188,42 @@ function cord([,kind,dye,path],local,scale){
   }
   return b;
 }
+// Curved horn claws sewn to the end of an infected mitten. They are placed on
+// the finished surface, so every hand gets a row that fits its own outline.
+function claws({count,size,width,dye,root},batches,palm){
+  const axis=vec(...palm).normalize(),points=batches.flatMap(b=>{
+    const out=[];for(let i=0;i<b.vertices.length;i+=11)out.push(vec(b.vertices[i],b.vertices[i+1],b.vertices[i+2]));return out;
+  });
+  const tip=Math.max(...points.map(p=>p.dot(axis))),reach=vec(...palm).length();
+  // Only the end of the hand counts, not a wide sleeve or a hanging strap.
+  const hand=points.filter(p=>p.dot(axis)>Math.max(tip-.1,.8*reach));
+  const one=vec(0,1,0).cross(axis).lengthSq()>.05?vec(0,1,0).cross(axis).normalize():vec(1,0,0).cross(axis).normalize(),two=axis.clone().cross(one);
+  const mid=hand.reduce((sum,p)=>sum.add(p),vec(0,0,0)).multiplyScalar(1/hand.length);
+  let xx=0,xy=0,yy=0;
+  for(const p of hand){const d=p.clone().sub(mid),x=d.dot(one),y=d.dot(two);xx+=x*x;xy+=x*y;yy+=y*y;}
+  const turn=.5*Math.atan2(2*xy,xx-yy),side=one.clone().multiplyScalar(Math.cos(turn)).addScaledVector(two,Math.sin(turn));
+  const across=hand.map(p=>p.clone().sub(mid).dot(side)).sort((a,b)=>a-b);
+  const low=across[Math.floor(across.length*.04)],high=across[Math.floor(across.length*.96)],half=(high-low)/2,centre=(high+low)/2;
+  // Hanging arms curl forwards, reaching ones curl down.
+  const curl=vec(0,-1,.55);curl.addScaledVector(axis,-curl.dot(axis)).normalize();
+  const flat=(x,y,z)=>vec(x,y,z).multiplyScalar(.001),out=[];
+  for(let i=0;i<count;i++){
+    const s=count>1?2*i/(count-1)-1:0,at=centre+.7*half*s;
+    const near=hand.filter(p=>Math.abs(p.clone().sub(mid).dot(side)-at)<.24*half);
+    if(!near.length)continue;
+    const lead=p=>p.dot(axis)+.6*p.dot(curl);
+    const best=near.reduce((a,b)=>lead(a)>lead(b)?a:b),base=best.clone().addScaledVector(axis,-.55*width);
+    const length=size*(1-.16*s*s),dir=axis.clone().addScaledVector(side,.24*s).normalize();
+    const path=[0,.2,.42,.64,.84,1].map(t=>{
+      const p=base.clone().addScaledVector(dir,length*t).addScaledVector(curl,length*.42*t*t).multiplyScalar(1000);
+      return [p.x,p.y,p.z,1000*width*(1-t)**.72];
+    });
+    out.push(cord([,'horn',dye,path],flat,.001));
+    const cuff=[-.5,-.15,.2,.5].map((t,k)=>{const p=base.clone().addScaledVector(dir,width*(.55+t)).multiplyScalar(1000);return [p.x,p.y,p.z,1000*width*[1.0,1.36,1.34,1.0][k]];});
+    out.push(cord([,'cloth',root,cuff],flat,.001));
+  }
+  return out;
+}
 const bones=['body','head','leftArm','rightArm','leftLeg','rightLeg','hairSwing'];
 export async function sculpt(spec,imagePath){
   const img=await sharp(imagePath).removeAlpha().raw().toBuffer({resolveWithObject:true});
@@ -181,7 +231,24 @@ export async function sculpt(spec,imagePath){
   const scale=1.48/(bottom-top);
   const absolute=(x,y,z)=>vec((x-cx)*scale,(bottom-y)*scale,z*scale);
   const custom=joint=>id==='yun'&&(joint==='head'||joint==='hairSwing'||joint==='gaze');
-  const pieces=spec.parts.map(prepare),atlas=layout(pieces);
+  const pieces=spec.parts.map(prepare);
+  // Yun has hand-made head and cloth charts. The others share the wrap.
+  const wrapped=id!=='yun',charts=wrapped?[{w:220,h:520,strand:true},{w:168,h:360}]:[];
+  for(const q of pieces)q.wrapped=wrapped;
+  const atlas=layout([...pieces,...charts]);
+  const field=wrapped?survey(pieces,spec.extras??[],img):null;
+  if(wrapped){
+    const dyes=pieces.map(q=>color(q.dye));
+    study(pieces,field,dyes,q=>id==='omoh'&&['leg','sleeve'].includes(q.kind));
+    pieces.forEach((q,i)=>paintWrap(q,i,atlas,field,dyes[i]));
+    const hair=pieces.filter(q=>q.kind==='hair'&&q.found).sort((a,b)=>b.breadth*b.height-a.breadth*a.height)[0];
+    charts[0].mean=paintLock(charts[0],atlas,hair).map(v=>Math.max(.012,(v/255)**2.2));
+    charts[1].mean=[0,0,0].fill((196/255)**2.2);
+    paintStrap(charts[1],atlas);
+    if(!hair)charts[0]=null;
+  }
+  const chartFor=([joint,kind])=>!wrapped||kind==='metal'||kind==='glow'?undefined:
+    joint==='head'&&(kind==='tuft'||kind==='hair')&&charts[0]?charts[0]:charts[1];
   const character=id==='yun'?makeYunHead(atlas,img):null;
   const parts=(character?[...bones,'gaze']:bones).flatMap(joint=>{
     if(custom(joint)){
@@ -204,12 +271,16 @@ export async function sculpt(spec,imagePath){
     const neck=id==='yun'&&joint==='body';
     const local=(x,y,z)=>absolute(x,neck?y-29*fade(y,641,512):y,z).sub(pivot);
     const batches=selected.map(piece=>{
-      paint(piece,atlas,img,id);
+      if(!wrapped)paint(piece,atlas,img,id);
       if(id==='yun')finishCloth(piece,atlas);
       const mesh=surface(piece,atlas,local);
       return id==='yun'&&piece.kind==='skirt'?finishSkirt(piece,mesh,local):mesh;
     });
-    for(const extra of trimmings)batches.push(cord(extra,local,scale));
+    // The sculpted locks replace the loose cords over the back of the skull.
+    const covered=([joint,kind,,path])=>wrapped&&joint==='head'&&kind==='tuft'&&path.length>4&&
+      path.reduce((sum,p)=>sum+p[2],0)/path.length<-60&&selected.some(clumps);
+    for(const extra of trimmings)if(!covered(extra))batches.push(cord(extra,local,scale,chartFor(extra),atlas));
+    if(spec.claws&&joint.endsWith('Arm'))batches.push(...claws(spec.claws,batches,grips[id][joint==='leftArm'?0:1].slice(0,3)));
     return [{joint,pivot:pivot.toArray(),parent:joint==='body'?undefined:joint==='hairSwing'?'head':'body',batches}];
   });
   for(const arr of [...spec.parts,...spec.extras??[]])assert(bones.includes(arr[0]),arr[0]);

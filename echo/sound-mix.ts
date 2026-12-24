@@ -14,7 +14,8 @@ const levels:Record<Voice,number>={
   'reload-end':.43,empty:.33,footstep:.143,'mutant-step':.21,dash:.31,
   wave:.43,countdown:.21,outbreak:.53,bite:.49,alert:.37,defeat:.41,won:.47,lost:.47,supply:.36,
 };
-const slotGain=[1,.86,1.12,1.15,.96,.99];
+// By weapon ID. The rotary barrels fire twenty times a second.
+const slotGain=[1,.86,1.12,1.15,.96,.99,1.04,1.1,.74,.9,1.04,1.18,1.24,1.08,.88,.58,1.08,1.1];
 export function action(key:string):key is Voice {
   return Object.hasOwn(levels,key);
 }

@@ -1,12 +1,13 @@
 import {bioNames} from './bio-looks.ts';
+import { racks } from './equipment.ts';
 import {lastStand} from './last-stand.ts';
 import {standings} from './standings.ts';
-import {uiColor as ink, type Scene} from '../.echo/sdk.ts';
+import {uiColor as ink, type WindowScene} from '../.echo/sdk.ts';
 import type { View } from './game.ts';
 import type { desktop } from './presentation.ts';
 
 const ivory = 0xfff4d7, blue = 0x80e2ff, coral = 0xff8371, mint = 0x77fac2, amber = 0xffca60;
-export function drawHud(scene: Scene, view: View, panel: ReturnType<typeof desktop>) {
+export function drawHud(scene: WindowScene, view: View, panel: ReturnType<typeof desktop>) {
   const ui = scene.ui;
   const [width,height] = scene.uiViewport?.() ?? [1280,720];
   const s = Math.min(width/1210,height/680);
@@ -96,8 +97,8 @@ export function drawHud(scene: Scene, view: View, panel: ReturnType<typeof deskt
         [row.frags,row.tags,row.bonus,row.score].forEach((n,k)=>
           text(String(n),list+cols[k+2]!,y,k===3?16:14,k===3?rgb:ivory,'center'));
       });
-      card(cx-198,cy+208,396,40);
-      text('B 日轮古庭   /   N 月岭庄园   /   M 雾铃街   /   H 寂静村',cx,cy+228,16,mint,'center');
+      card(cx-256,cy+208,512,40);
+      text('B 日轮古庭   /   N 月岭庄园   /   M 雾铃街   /   H 寂静村   /   L 风车港',cx,cy+228,16,mint,'center');
     } else if (phase==='result') {
       card(cx-206,88,412,118);
       text(match.title,cx,117,27,amber,'center');
@@ -108,7 +109,7 @@ export function drawHud(scene: Scene, view: View, panel: ReturnType<typeof deskt
       text(match.title,cx,cy-53,32,amber,'center');
       text(match.hint,cx,cy-8,17,ivory,'center');
       text('击退 '+match.frags+'     同化 '+match.tags,cx,cy+27,16,team,'center');
-      text(phase==='end'?'B 日轮古庭   /   N 月岭庄园   /   M 雾铃街   /   H 寂静村':'下一局  '+match.clock,cx,cy+68,16,mint,'center');
+      text(phase==='end'?'B 日轮古庭   /   N 月岭庄园   /   M 雾铃街   /   H 寂静村   /   L 风车港':'下一局  '+match.clock,cx,cy+68,16,mint,'center');
     } else {
       const message=match.title||(view.match?lastStand(view.match,0):'');
       if (message) {
@@ -162,13 +163,18 @@ export function drawHud(scene: Scene, view: View, panel: ReturnType<typeof deskt
 
   const kit = panel?.hud.kit;
   if (kit && (!match || match.team === 'human')) {
-    card(w-264,h-98,242,76);
-    text(kit.name,w-242,h-74,17);
-    text(kit.ammo,w-41,h-74,20,amber,'right');
+    card(w-284,h-124,262,102);
+    text(kit.name,w-262,h-101,16);
+    text(kit.ammo,w-41,h-73,22,amber,'right');
+    // One pip per model in this slot, beside the key that steps through them.
+    const row=racks[kit.slot-1]!;
+    const pips=w-41-row.length*19+4;
+    text('G',pips-15,h-101,13,0xa9b6c4);
+    row.forEach((id,i)=>bar(pips+i*19,h-104,15,6,id===kit.model?amber:0x4d5f77));
     for (let i=1; i<=6; i++) {
-      const x=w-241+(i-1)*34;
-      bar(x,h-53,29,22,i===kit.slot?amber:0x374960);
-      text(String(i),x+14,h-42,14,i===kit.slot?0x142135:ivory,'center');
+      const x=w-262+(i-1)*37;
+      bar(x,h-54,32,22,i===kit.slot?amber:0x374960);
+      text(String(i),x+16,h-43,14,i===kit.slot?0x142135:ivory,'center');
     }
     if (kit.action) {
       card(cx-75,cy+50,150,40);

@@ -229,7 +229,7 @@ setInterval(()=>{
 const captured=()=>state.locked&&document.pointerLockElement===canvas;
 const active=()=>state.running&&(captured()||state.dragMode)&&state.online&&!state.reconnecting&&state.frame?.phase!=='end';
 const bindings={KeyQ:'last',KeyR:'reload',KeyV:'camera',KeyE:'focus',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash',
-  Digit1:'slot1',Digit2:'slot2',Digit3:'slot3',Digit4:'slot4',Digit5:'slot5',Digit6:'slot6'};
+  KeyG:'nextModel',Digit1:'slot1',Digit2:'slot2',Digit3:'slot3',Digit4:'slot4',Digit5:'slot5',Digit6:'slot6'};
 function flush(force=false){
   if(!active())return;
   const now=performance.now();

@@ -1,4 +1,5 @@
 // GLB 2.0 writer for rigid scenery and dolls, including weighted actors.
+// A weighted actor may also carry `rigid` parts that stay outside its skin.
 // Vertex layout in memory: x y z nx ny nz u v linear-R G B.
 import assert from 'node:assert/strict';
 
@@ -67,7 +68,8 @@ export function packGlb({ name, parts, textures, skeleton }) {
   }
   const materialIds = new Map();
   const bounds = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
-  for (const { joint, pivot, parent, batches, weights, instance } of parts) {
+  for (const { joint, pivot, parent, batches, weights, instance, rigid } of parts) {
+    const skinned=skeleton&&!rigid;
     assert(pivot.length === 3 && isFiniteList(pivot) && batches.length > 0, joint);
     const primitives = [];
     const node = doc.nodes.length;
@@ -80,7 +82,7 @@ export function packGlb({ name, parts, textures, skeleton }) {
       (doc.nodes[p].children ??= []).push(node);
       translation = pivot.map((v, i) => v - parts[p].pivot[i]);
     } else doc.scenes[0].nodes.push(node);
-    doc.nodes.push({ name: joint, translation, mesh: doc.meshes.length, skin:skeleton?0:undefined });
+    doc.nodes.push({ name: joint, translation, mesh: doc.meshes.length, skin:skinned?0:undefined });
     if(instance){
       // A second independently morphable node reuses the same GLB accessors.
       doc.scenes[0].nodes.push(node+1);
@@ -107,14 +109,14 @@ export function packGlb({ name, parts, textures, skeleton }) {
       const xyz = new Float32Array(count * 3), normal = new Float32Array(count * 3);
       const uv = new Float32Array(count * 2), rgb = new Float32Array(count * 3);
       const indices = count < 65536 ? new Uint16Array(indexCount) : new Uint32Array(indexCount);
-      const joints=skeleton?new Uint8Array(count*4):null;
-      const influence=skeleton?new Uint8Array(count*4):null;
+      const joints=skinned?new Uint8Array(count*4):null;
+      const influence=skinned?new Uint8Array(count*4):null;
       const offsets=weights?.map(()=>new Float32Array(count*3));
       const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
       let dst = 0, cursor = 0;
       for (const { vertices: v, indices: ix, skin, shapes } of list) {
         assert(v.length % 11 === 0 && isFiniteList(v) && ix.length > 0 && ix.length % 3 === 0, joint);
-        if(skeleton){
+        if(skinned){
           assert.equal(skin.length,v.length/11*4);
           for(let j=0;j<skin.length;j+=4){
             let sum=0;
@@ -156,7 +158,7 @@ export function packGlb({ name, parts, textures, skeleton }) {
       triangleCount += indexCount / 3;
       const attributes={ POSITION: accessor(xyz, 3, min, max), NORMAL: accessor(normal, 3),
         TEXCOORD_0: accessor(uv, 2), COLOR_0: accessor(rgb, 3) };
-      if(skeleton){
+      if(skinned){
         attributes.JOINTS_0=accessor(joints,4);
         attributes.WEIGHTS_0=accessor(influence,4,undefined,undefined,true);
       }
